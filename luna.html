@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Origen de la Luna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: lámina científica para especialista
+   IDEA cuaderno de un observatorio hádico: el sistema Tierra-Luna visto desde arriba, con su ficha de efemérides
+   PICTURE vista cenital animada (Tierra, abultamiento de marea, órbita lunar) gobernada por una línea temporal logarítmica
+   COLOUR fondo noche #0b0e14, tinta hueso, magma #ff6a2b, océano #3fa9d0, gris lunar
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT portátil: vista grande a la izquierda, efemérides a la derecha; móvil: vista, deslizador, efemérides */
+:root{color-scheme:dark;--bg:#0b0e14;--bg2:#121722;--line:#273042;--ink:#ece7dc;--mute:#a3a9b6;--mag:#ff6a2b;--sea:#3fa9d0;--moon:#cfc8b8;--warn:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:.4em}
+h3{font-size:18px;font-weight:700;margin:1.2em 0 .3em}
+a{color:var(--sea)}
+p{margin:.5em 0;max-width:72ch}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.lede{color:var(--mute);max-width:70ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;height:min(62vh,600px);min-height:340px;background:radial-gradient(circle at 50% 50%,#141a26,#07090d 70%);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.tag2{position:absolute;left:12px;right:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;text-align:right}
+.phase{position:absolute;left:12px;top:32px;right:34%;font-size:14px;pointer-events:none}
+.eph{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:#0e121b;display:flex;flex-direction:column;gap:2px}
+.age{font-family:"Red Hat Display";font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1}
+.agesub{color:var(--mute);font-size:14px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.row span{color:var(--mute)}
+.ctrl{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+button{font:500 15px "Red Hat Text",sans-serif;background:#1a2130;color:var(--ink);border:1px solid #3a465e;border-radius:4px;padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--sea)}
+button[aria-pressed=true]{background:var(--sea);color:#06121a;border-color:var(--sea)}
+input[type=range]{width:100%;accent-color:var(--mag);height:44px}
+.ticks{position:relative;height:30px;font-size:13px;color:var(--mute);margin:0 0 0 0}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:0}
+.ticks span::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1px solid #556}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.presets button{font-size:14px;padding:6px 10px;min-height:36px}
+.fig{position:relative;min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mute)}
+svg .hl{fill:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.two3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two,.two3{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:3px solid var(--warn);padding:4px 12px;font-size:15px;margin:12px 0}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.tl .t{font-family:"Red Hat Display";font-weight:700;color:var(--mag)}
+.tl li.w .t{color:var(--sea)}
+.imp{position:relative;height:380px;background:#07090d;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.imp canvas{position:absolute;inset:0;width:100%;height:100%}
+.refs{font-size:14px;color:var(--mute);columns:2 380px;column-gap:32px}
+.refs p{margin:0 0 6px;break-inside:avoid}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:13px}th,td{padding:6px 4px}.phase{right:12px}}
+@media(prefers-reduced-motion:reduce){.view canvas{animation:none}}
+</style>
+
+</head>
+<body>
+<style>.wnav{font:500 13px/1.4 Inter,system-ui,sans-serif;background:#0b0f17;border-bottom:1px solid #2a3142;padding:7px 14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.wnav a{color:#9fc3ff;text-decoration:none}.wnav a:hover{text-decoration:underline}.wnav b{color:#e8ecf3;font-weight:600}</style><nav class="wnav"><a href="index.html">← Atlas del tiempo profundo (Hádico)</a></nav><style>.lsel{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:#0f1420;border-bottom:1px solid #2a3142}
+.lsel button{font:600 13px Inter,system-ui,sans-serif;background:#1a2130;color:#cfd6e4;border:1px solid #2f3a50;border-radius:6px;padding:6px 12px;cursor:pointer}
+.lsel button[aria-pressed=true]{background:#2d4a7a;color:#fff;border-color:#4a72b0}.lsel span{align-self:center;color:#8a93a6;font:500 13px Inter,sans-serif;margin-right:4px}</style>
+<div class="lsel" id="lsel" role="group" aria-label="Qué ver"><span>Ver:</span></div>
+
+<section class="band"><div class="wrap">
+<div class="top">
+ <div><h1>Origen y alejamiento de la Luna</h1>
+ <p class="lede">Del impacto gigante al sistema actual: distancia, duración del día y del mes y marea de equilibrio, calculados por conservación del momento angular sobre la historia orbital de Farhat et al. (2022), contrastados con datos geológicos.</p></div>
+</div>
+<div class="hero">
+ <div>
+  <div class="view" id="view"><canvas id="cv"></canvas>
+   <div class="tag" id="scaleTag">Vista cenital, polo norte arriba</div>
+   <div class="phase" id="phase"></div>
+   <div class="tag2" id="legend"></div>
+  </div>
+  <div class="ctrl">
+   <button id="play" aria-pressed="false">▶ Animar</button>
+   <input type="range" id="sl" min="0" max="1000" value="1000" aria-label="Tiempo tras el impacto (escala logarítmica)">
+   <button id="spin" aria-pressed="true" title="Rotación de la Tierra y órbita lunar">Giro</button>
+  </div>
+  <div class="ticks" id="ticks"></div>
+  <div class="presets" id="presets"></div>
+ </div>
+ <aside class="eph" aria-live="polite">
+  <div class="age" id="age"></div>
+  <div class="agesub" id="agesub"></div>
+  <div id="rows"></div>
+  <p class="note" style="margin-top:8px">Día y mes: conservación del momento angular de la Tierra y la órbita lunar (sin par solar, órbita circular y ecuatorial). Marea: amplitud de equilibrio en el punto sublunar, (m/M)(R/a)³R, sobre el geoide.</p>
+ </aside>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2 id="h-curve">La Luna se alejó rápido al principio y casi se detuvo en el Proterozoico</h2>
+<p>Curva de distancia y de duración del día frente a los controles geológicos. El tramo anterior a 3,6 Ga es esquemático (ley a<sup>13/2</sup> ∝ t con disipación constante), porque nadie ha medido la órbita en el Hádico. Los resonancias oceánicas explican los saltos: el océano se acerca a una resonancia de marea (~3,3 Ga y en el Neoproterozoico–Paleozoico) y la disipación se dispara.</p>
+<div class="seg"><button id="xlog" aria-pressed="true">Tiempo tras el impacto (log)</button><button id="xlin" aria-pressed="false">Edad (Ga, lineal)</button></div>
+<div class="fig" id="chart"><svg id="csvg" role="img" aria-label="Distancia Tierra-Luna y duración del día a lo largo del tiempo"></svg></div>
+<div class="scroll" style="margin-top:16px"><table id="dtab"><thead><tr><th>Dato</th><th>Edad</th><th>a (R⊕)</th><th>Día (h)</th><th>Tipo y fuente</th><th>Modelo aquí</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Los valores de Farhat et al. (2022, tabla D.1) se derivan de la frecuencia de precesión medida en ciclicidad sedimentaria (Milankovitch) con su propio modelo; su R⊕ es 6378,1 km y su distancia actual 60,14 R⊕ (383 598 km, semieje medio del modelo). La alternativa de Mitchell y Kirscher (2023), un día estancado en ~19 h entre 2 y 1 Ga por resonancia de la marea atmosférica térmica, no se representa en la curva pero es compatible con el dato de Xiamaling.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>El impacto: cuatro maneras de hacer una Luna</h2>
+<p>Ilustración esquemática, no simulación hidrodinámica. Las partículas siguen órbitas keplerianas alrededor de la Tierra a partir de un chorro de material: muestra la geometría (disco, sinestia, satélite directo), no las presiones ni la termodinámica.</p>
+<div class="seg" id="scen"></div>
+<div class="two3">
+ <div>
+  <div class="imp"><canvas id="ic"></canvas><div class="tag" id="itag"></div></div>
+  <div class="ctrl" style="grid-template-columns:auto minmax(0,1fr) auto"><button id="iplay">▶ Reproducir</button><input type="range" id="isl" min="0" max="1000" value="0" aria-label="Fase del impacto"><span class="note" id="itime"></span></div>
+ </div>
+ <div id="sdesc"></div>
+</div>
+<div class="scroll" style="margin-top:18px"><table><thead><tr><th>Modelo</th><th>Impactor</th><th>Velocidad</th><th>L / L<sub>TL</sub></th><th>Luna del impactor</th><th>Problema</th></tr></thead><tbody id="stab"></tbody></table></div>
+<p class="note">L<sub>TL</sub>: momento angular actual del sistema Tierra-Luna (3,5×10³⁴ kg m² s⁻¹). Los modelos con L alto necesitan perder el exceso después, por la resonancia de evección con el Sol (Ćuk y Stewart 2012) o un ciclo límite cerca de ella (Wisdom y Tian 2015). Por eso la curva de arriba, que conserva el L actual, sólo vale después de esa fase.</p>
+<h3>Vídeos y simulaciones publicadas</h3>
+<p><a href="https://www.nasa.gov/centers-and-facilities/ames/collision-may-have-formed-the-moon-in-mere-hours-simulations-reveal/">NASA Ames: la Luna pudo formarse en horas</a> (Kegerreis et al. 2022, SPH con hasta 10⁸ partículas; vídeo en la página). · <a href="https://www.ucdavis.edu/news/how-moon-formed-inside-vaporized-earth-synestia">UC Davis: la Luna dentro de una sinestia</a> (Lock et al. 2018). · <a href="https://news.harvard.edu/gazette/story/2018/03/new-origin-story-for-moon-in-harvard-led-research/">Harvard Gazette: sinestia</a>. · <a href="https://arxiv.org/pdf/2006.00084">Visualización cinematográfica de la sinestia (arXiv 2006.00084)</a>.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<div class="two">
+ <div>
+  <h2>De océano de magma a primer océano en pocos millones de años</h2>
+  <p>Escala en tiempo tras el impacto, suponiendo el impacto hacia 4,43 Ga. Las fechas absolutas se desplazan con la edad del impacto.</p>
+  <ul class="tl" id="tl"></ul>
+ </div>
+ <div>
+  <h2>El agua de la Tierra tiene firma de condrita, no de cometa típico</h2>
+  <p>Relación D/H (escala logarítmica). La línea vertical es el agua oceánica (VSMOW, 1,558×10⁻⁴).</p>
+  <div class="fig" style="min-height:420px" id="dhf"><svg id="dh" role="img" aria-label="Relación D/H de reservorios del sistema solar"></svg></div>
+  <p class="note">Lectura actual: condritas carbonáceas y de enstatita pueden explicar casi toda el agua; los cometas de la nube de Oort y 67P, como máximo una fracción pequeña. El hidrógeno nebular, muy pobre en deuterio, pudo contribuir al agua del manto profundo (δD hasta −218 ‰ en la isla de Baffin). Los isótopos de Ru (Fischer-Gödde et al. 2020) indican que el «barniz tardío» no fue mayoritariamente carbonáceo, así que el agua llegó sobre todo durante la acreción principal.</p>
+ </div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Qué es incierto</h2>
+<div class="two">
+<div>
+<p class="warn"><b>Edad del impacto.</b> Entre ~4,51 Ga (circones lunares, Barboni et al. 2017) y ~4,42–4,36 Ga (anortositas ferroanas, Borg et al. 2011; magma oceánico lunar largo, Maurice et al. 2020: 4,425 ± 0,025 Ga). El mejor ajuste de Farhat et al. (2022) integra hacia atrás hasta 4,431 Ga.</p>
+<p class="warn"><b>Ritmo antes de 2,5 Ga.</b> Sólo hay dos controles (Joffre 2,46 Ga y Moodies 3,22 Ga), y el de Moodies depende de la interpretación de los haces de marea. Antes de 3,6 Ga la curva es una ley de escala, no un dato.</p>
+</div>
+<div>
+<p class="warn"><b>Mareas hádicas.</b> La amplitud de equilibrio crece como a⁻³: con la Luna a 15 R⊕ serían ~23 m. La marea real depende de la profundidad del océano, de la resonancia de las cuencas y del retraso; las cifras aquí indican el forzamiento, no las mareas costeras.</p>
+<p class="warn"><b>Par solar y forma de la Tierra.</b> El cálculo ignora el par de marea solar (~20 % del lunar hoy, mucho menos cuando la Luna estaba cerca), la oblicuidad y la mayor elipticidad de una Tierra caliente. Con ello Farhat et al. obtienen ~5,25 h a 3 R⊕, frente a ~5,0 h aquí.</p>
+</div>
+</div>
+<h3>Referencias</h3>
+<div class="refs" id="refs"></div>
+</div></section>
+
+<script>
+{
+const G=6.674e-11,ME=5.9722e24,MM=7.342e22,RE=6.3781e6,CI=8.034e37,RM=1.7374e6;
+const MU=ME*MM/(ME+MM),GMT=G*(ME+MM),A0R=60.142,W0=2*Math.PI/86164.1,YR=365.25636*86400;
+const Lorb=a=>MU*Math.sqrt(GMT*a), LT=CI*W0+Lorb(A0R*RE);
+const T0=4.431,TAU1=(T0-3.60)*1e9,TMIN=100,TMAX=T0*1e9,LMIN=Math.log10(TMIN),LMAX=Math.log10(TMAX);
+const knots=[[0,60.142],[0.055,59.94],[0.10,59.62],[0.27,58.93],[0.35,58.75],[0.445,58.52],[0.50,57.67],[0.55,57.1],[0.70,55.1],[1.0,54.1],[1.4,53.27],[2.46,50.24],[3.22,42.4],[3.35,41.5],[3.60,35.0]];
+const kx=knots.map(k=>k[0]),ky=knots.map(k=>k[1]),N=kx.length,hs=[],ds=[],ms=[];
+for(let i=0;i<N-1;i++){hs.push(kx[i+1]-kx[i]);ds.push((ky[i+1]-ky[i])/hs[i]);}
+ms.push(ds[0]);
+for(let i=1;i<N-1;i++){if(ds[i-1]*ds[i]<=0){ms.push(0);continue;}const w1=2*hs[i]+hs[i-1],w2=hs[i]+2*hs[i-1];ms.push((w1+w2)/(w1/ds[i-1]+w2/ds[i]));}
+ms.push(ds[N-2]);
+function interp(x){let i=0;while(i<N-2&&x>kx[i+1])i++;const h=hs[i],t=(x-kx[i])/h,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*ky[i]+(t3-2*t2+t)*h*ms[i]+(-2*t3+3*t2)*ky[i+1]+(t3-t2)*h*ms[i+1];}
+const aOfTau=tau=>tau<TAU1?Math.max(3,35*Math.pow(tau/TAU1,2/13)):interp(T0-tau/1e9);
+const tauOfAge=age=>Math.max(TMIN,(T0-age)*1e9);
+function Q(aR){const a=aR*RE,w=(LT-Lorb(a))/CI,Ps=2*Math.PI/w,sol=1/(1/Ps-1/YR),T=2*Math.PI*Math.sqrt(a**3/GMT),Tsyn=1/(1/T-1/YR),ld=1/(1/Ps-1/T);
+ return{aR,km:a/1e3,Ps,sol,T,Tsyn,semi:ld/2,dpy:YR/sol,mpy:YR/Tsyn,tide:(MM/ME)*RE/aR**3,app:2*Math.atan(RM/(a-RE))*180/Math.PI,sync:Math.cbrt(GMT*Ps*Ps/(4*Math.PI**2))/RE};}
+const nf=(x,d)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sig=(x)=>{const d=x>=100?0:x>=10?1:x>=1?2:3;return nf(x,d);};
+function fT(t){if(t<1e3)return nf(Math.round(t),0)+' años';if(t<1e6)return sig(t/1e3)+' mil años';if(t<1e9)return sig(t/1e6)+' Ma';return sig(t/1e9)+' Ga';}
+const $=id=>document.getElementById(id);
+const st={tau:TMAX,spin:true,play:false,thM:0,thE:0};
+function phaseOf(tau){const age=T0-tau/1e9;
+ if(tau<1e3)return['magma','Superficie fundida; atmósfera de vapor de silicato que se condensa. Luna recién acretada.'];
+ if(tau<2e6)return['steam','Océano de magma bajo atmósfera de vapor de agua (~100 bar) y CO₂. La marea deforma roca fundida, no agua.'];
+ if(tau<1e8)return['ocean','Primer océano, caliente (~500 K), bajo una atmósfera densa de CO₂.'];
+ if(age>4.0)return['ocean','Hádico: océano global casi sin continentes, bombardeo de impactos.'];
+ if(age>2.5)return['ocean','Arcaico: océano global y primeros cratones; mareas fuertes y días cortos.'];
+ if(age>0.54)return['ocean','Proterozoico: la Luna apenas se aleja; día de 17 a 21 h.'];
+ return['ocean','Fanerozoico: resonancias oceánicas y alejamiento rápido; hoy 3,83 cm por año.'];}
+function rate(tau){const e=tau*0.02+1e3,a1=aOfTau(Math.max(TMIN,tau-e)),a2=aOfTau(Math.min(TMAX,tau+e));return (a2-a1)/(Math.min(TMAX,tau+e)-Math.max(TMIN,tau-e))*RE*100;}
+function upd(){const tau=st.tau,age=T0-tau/1e9,aR=aOfTau(tau),q=Q(aR),ph=phaseOf(tau);st.q=q;st.ph=ph[0];
+ const now=tau>=TMAX*0.99999;
+ $('age').textContent=now?'Hoy':nf(age,age>4.3?3:2)+' Ga';
+ $('agesub').textContent=now?'4431 Ma tras el impacto (modelo)':fT(tau)+' tras el impacto';
+ const r=rate(tau);
+ const rows=[['Distancia',nf(Math.round(q.km/100)*100,0)+' km · '+nf(aR,1)+' R⊕'],
+  ['Día solar',nf(q.sol/3600,2)+' h'],
+  ['Mes sideral',nf(q.T/86400,q.T<864000?2:1)+' d de 24 h'],
+  ['Mes sinódico',nf(q.Tsyn/q.sol,2)+' días de la época'],
+  ['Días por año',nf(q.dpy,0)],
+  ['Meses sinódicos por año',nf(q.mpy,1)],
+  ['Periodo de la marea semidiurna',nf(q.semi/3600,2)+' h'],
+  ['Marea de equilibrio sublunar',(q.tide<10?nf(q.tide,2):nf(q.tide,0))+' m'],
+  ['Diámetro aparente de la Luna',nf(q.app,2)+'° (×'+nf(q.app/0.5182,1)+')'],
+  ['Órbita síncrona',nf(q.sync,2)+' R⊕'],
+  ['Recesión media de la curva',(now?'3,83 (LLR)':(r>100?nf(r/100,1)+' m':nf(r,2)+' cm'))+' /año']];
+ $('rows').innerHTML=rows.map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('phase').textContent=ph[1];
+ $('sl').value=Math.round((Math.log10(tau)-LMIN)/(LMAX-LMIN)*1000);
+ drawChart();}
+// ---- slider, ticks, presets
+const tk=[[1e2,'10² a'],[1e3,'10³'],[1e4,'10⁴'],[1e5,'10⁵'],[1e6,'1 Ma'],[1e7,'10 Ma'],[1e8,'100 Ma'],[1e9,'1 Ga'],[TMAX,'hoy']];
+$('ticks').innerHTML=tk.map(t=>`<span style="left:${((Math.log10(t[0])-LMIN)/(LMAX-LMIN)*100).toFixed(2)}%">${t[1]}</span>`).join('');
+const pre=[['Luna recién formada',100],['Fin del océano de magma',2e6],['Jack Hills 4,40 Ga',tauOfAge(4.40)],['Moodies 3,22 Ga',tauOfAge(3.22)],['Joffre 2,46 Ga',tauOfAge(2.46)],['Xiamaling 1,4 Ga',tauOfAge(1.4)],['Elatina 0,62 Ga',tauOfAge(0.62)],['Hoy',TMAX]];
+$('presets').innerHTML=pre.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.play=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Animar';st.tau=pre[+b.dataset.i][1];upd();});
+$('sl').addEventListener('input',e=>{st.tau=Math.min(TMAX,10**(LMIN+e.target.value/1000*(LMAX-LMIN)));upd();});
+$('play').addEventListener('click',()=>{st.play=!st.play;if(st.play&&st.tau>=TMAX*0.999)st.tau=TMIN;$('play').setAttribute('aria-pressed',st.play);$('play').textContent=st.play?'❚❚ Pausa':'▶ Animar';});
+$('spin').addEventListener('click',()=>{st.spin=!st.spin;$('spin').setAttribute('aria-pressed',st.spin);});
+// ---- top view canvas
+const cv=$('cv'),cx=cv.getContext('2d');let VW=0,VH=0;
+function rs(){const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);VW=r.width;VH=r.height;cv.width=VW*dp;cv.height=VH*dp;cx.setTransform(dp,0,0,dp,0,0);}
+const roV=new ResizeObserver(rs);roV.observe($('view'));
+const stars=[];{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<160;i++)stars.push([rnd(),rnd(),rnd()]);}
+function circ(x,y,r,stroke,dash){cx.beginPath();cx.arc(x,y,r,0,7);cx.setLineDash(dash||[]);cx.strokeStyle=stroke;cx.stroke();cx.setLineDash([]);}
+function drawView(){if(!VW||!st.q)return;const q=st.q,W=VW,H=VH,X=W/2,Y=H/2,R=Math.min(W,H)/2-26;
+ cx.clearRect(0,0,W,H);for(const s of stars){cx.fillStyle=`rgba(220,225,235,${.15+.5*s[2]})`;cx.fillRect(s[0]*W,s[1]*H,1.2,1.2);}
+ const k=R*0.86/q.aR;let eR=k,mag=1;if(eR<10){mag=10/eR;eR=10;}
+ cx.lineWidth=1;cx.font='13px "Red Hat Text",sans-serif';cx.fillStyle='#a3a9b6';
+ const lab=(r,t,c,sd)=>{if(r*k<R*1.02&&r*k>eR+14){circ(X,Y,r*k,c,[4,5]);cx.fillStyle=c;cx.textAlign=sd<0?'right':'left';cx.fillText(t,X+sd*(r*k*0.707+4),Y+(sd<0?1:-1)*(r*k*0.707+4)+(sd<0?12:0));cx.textAlign='left';}};
+ lab(2.88,'Roche','#b0605a',1);lab(q.sync,'órbita síncrona','#7f8aa0',-1);if(q.aR<57)lab(60.142,'órbita actual','#5f6b80',1);
+ circ(X,Y,q.aR*k,'rgba(207,200,184,.45)');
+ // Earth
+ const ph=st.ph,bulgeCol=ph==='ocean'?'rgba(63,169,208,.55)':'rgba(255,120,50,.55)';
+ const ratio=q.tide/0.3605,e=0.07+0.33*Math.min(1,Math.log10(Math.max(1,ratio))/3.9),lag=8*Math.PI/180;
+ cx.save();cx.translate(X,Y);cx.rotate(-(st.thM+lag));cx.beginPath();cx.ellipse(0,0,eR*(1+e),eR*(1-e*0.45),0,0,7);cx.fillStyle=bulgeCol;cx.fill();cx.restore();
+ const g=cx.createRadialGradient(X-eR*.35,Y-eR*.35,eR*.1,X,Y,eR);
+ if(ph==='magma'){g.addColorStop(0,'#ffd27a');g.addColorStop(.5,'#ff6a2b');g.addColorStop(1,'#7a1d08');}
+ else if(ph==='steam'){g.addColorStop(0,'#ffb27a');g.addColorStop(.6,'#c4502a');g.addColorStop(1,'#4a1a10');}
+ else{g.addColorStop(0,'#7fd0ee');g.addColorStop(.6,'#2a7ea6');g.addColorStop(1,'#0c2b40');}
+ cx.beginPath();cx.arc(X,Y,eR,0,7);cx.fillStyle=g;cx.fill();
+ if(ph==='steam'){cx.beginPath();cx.arc(X,Y,eR*1.12,0,7);cx.strokeStyle='rgba(240,240,245,.35)';cx.lineWidth=eR*.12;cx.stroke();cx.lineWidth=1;}
+ // rotating meridian marker
+ const mx=X+Math.cos(-st.thE)*eR*.8,my=Y+Math.sin(-st.thE)*eR*.8;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(mx,my);cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=1.5;cx.stroke();cx.lineWidth=1;
+ // Moon
+ const mR=Math.max(7,0.2727*k*mag),oR=q.aR*k;
+ // posiciones fantasma: la cara visible apunta siempre a la Tierra (rotación síncrona)
+ const arr=(x,y,ang,len,col,w)=>{const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();cx.beginPath();cx.moveTo(ex+Math.cos(ang)*w*2.2,ey+Math.sin(ang)*w*2.2);cx.lineTo(ex+Math.cos(ang+2.4)*w*2.4,ey+Math.sin(ang+2.4)*w*2.4);cx.lineTo(ex+Math.cos(ang-2.4)*w*2.4,ey+Math.sin(ang-2.4)*w*2.4);cx.fill();cx.lineWidth=1;};
+ for(let i=0;i<8;i++){const t=i*Math.PI/4,gx=X+Math.cos(-t)*oR,gy=Y+Math.sin(-t)*oR;cx.beginPath();cx.arc(gx,gy,mR*.75,0,7);cx.fillStyle='rgba(207,200,184,.16)';cx.fill();arr(gx,gy,Math.PI-t,mR*1.1,'rgba(255,106,43,.65)',1.4);}
+ // sentido de la traslación
+ const ta=-st.thM-0.5;cx.strokeStyle='rgba(207,200,184,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,oR,-st.thM-0.25,ta,true);cx.stroke();
+ arr(X+Math.cos(ta)*oR,Y+Math.sin(ta)*oR,ta-Math.PI/2,1,'rgba(207,200,184,.8)',2);
+ const Mx=X+Math.cos(-st.thM)*oR,My=Y+Math.sin(-st.thM)*oR;
+ const gm=cx.createRadialGradient(Mx-mR*.4,My-mR*.4,mR*.1,Mx,My,mR);gm.addColorStop(0,'#f2ede2');gm.addColorStop(1,'#6d685e');
+ cx.beginPath();cx.arc(Mx,My,mR,0,7);cx.fillStyle=gm;cx.fill();
+ // meridiano de la cara visible: gira con la Luna una vez por órbita
+ arr(Mx,My,Math.PI-st.thM,mR*2.3,'#ff6a2b',2.2);
+ // scale bar
+ const sb=[1,2,5,10,20][[1,2,5,10,20].findIndex(v=>v*k>W*0.12)]||20;cx.strokeStyle='#ece7dc';cx.beginPath();cx.moveTo(W-14-sb*k,22);cx.lineTo(W-14,22);cx.stroke();cx.fillStyle='#ece7dc';cx.textAlign='right';cx.fillText(sb+' R⊕',W-14,40);cx.textAlign='left';
+ $('legend').textContent=(mag>1.05?'Tierra y Luna ampliadas ×'+nf(mag,1)+'; distancia a escala. ':'Todo a escala. ')+'Abultamiento exagerado; adelantado ~8° (esquema). Flecha naranja: cara visible de la Luna, que gira una vez por vuelta (rotación síncrona, '+nf(q.T/86400,q.T<864000?2:1)+' d).';}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(st.play){const lt=Math.log10(st.tau)+dt*(LMAX-LMIN)/22;st.tau=Math.min(TMAX,10**lt);if(st.tau>=TMAX){st.play=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Animar';}upd();}
+ if(st.spin&&st.q&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const Pm=8;st.thM+=dt*2*Math.PI/Pm;st.thE+=dt*2*Math.PI/(Pm*st.q.Ps/st.q.T);}
+ drawView();requestAnimationFrame(loop);}
+// ---- data and chart
+const D=[['Hoy (LLR)',0,60.142,0,24.00,0,'Telemetría láser','Williams y Boggs 2016'],
+ ['Walvis Ridge',0.055,59.94,.26,23.80,.24,'Milankovitch','Meyers y Malinverno 2018'],
+ ['Rudista campaniense',0.070,null,0,23.56,.1,'Bandas diarias de concha (372 d/año)','de Winter et al. 2020'],
+ ['Lucaogou (a)',0.268,58.57,.31,22.56,.27,'Milankovitch','Huang et al. 2020'],
+ ['Lucaogou (b)',0.270,58.95,.12,22.90,.11,'Milankovitch','Huang et al. 2020'],
+ ['Corales devónicos',0.385,null,0,21.9,.7,'Líneas de crecimiento (~400 d/año)','Wells 1963'],
+ ['Yangtze',0.445,58.52,.12,22.53,.10,'Milankovitch','Zhong et al. 2020'],
+ ['Alum',0.493,57.88,.34,21.99,.28,'Milankovitch','Sørensen et al. 2020'],
+ ['Luoyixi',0.500,57.67,.20,21.82,.16,'Milankovitch','Fang et al. 2020'],
+ ['Elatina',0.620,58.16,.30,21.9,.4,'Ritmitas de marea','Williams 2000'],
+ ['Xiamaling',1.400,53.27,.41,18.70,.25,'Milankovitch','Meyers y Malinverno 2018'],
+ ['Joffre',2.460,50.24,.96,16.98,.50,'Milankovitch (BIF)','Lantink et al. 2022'],
+ ['Moodies',3.220,42.28,[37.77,45.05],12.9,[11.5,13.9],'Haces de marea','Eulenfeld y Heubeck 2023']];
+const dkol={'Milankovitch':'#ece7dc'};
+$('dtab').querySelector('tbody').innerHTML=D.map(r=>{const q=Q(aOfTau(tauOfAge(r[1])));const ea=Array.isArray(r[3])?` (${nf(r[3][0],1)}–${nf(r[3][1],1)})`:r[3]?' ± '+nf(r[3],2):'';const el=Array.isArray(r[5])?` (${nf(r[5][0],1)}–${nf(r[5][1],1)})`:r[5]?' ± '+nf(r[5],2):'';
+ return `<tr><td>${r[0]}</td><td class="n">${r[1]?nf(r[1],3)+' Ga':'0'}</td><td class="n">${r[2]==null?'–':nf(r[2],2)+ea}</td><td class="n">${nf(r[4],2)+el}</td><td>${r[6]}; ${r[7]}</td><td class="n">${nf(q.aR,2)} · ${nf(q.sol/3600,2)} h</td></tr>`;}).join('');
+let xmode='log';
+$('xlog').onclick=()=>{xmode='log';$('xlog').setAttribute('aria-pressed','true');$('xlin').setAttribute('aria-pressed','false');drawChart();};
+$('xlin').onclick=()=>{xmode='lin';$('xlin').setAttribute('aria-pressed','true');$('xlog').setAttribute('aria-pressed','false');drawChart();};
+const cs=$('csvg');let CW=0,CH=0;
+function xs(tau,L,Rr){if(xmode==='log')return L+(Math.log10(tau)-LMIN)/(LMAX-LMIN)*(Rr-L);const age=T0-tau/1e9;return L+(4.6-age)/4.6*(Rr-L);}
+function drawChart(){const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;const L=46,Rr=W-14,T=22,gap=40,B=40,ph=(H-T-gap-B)/2,p1=T,p2=T+ph+gap;
+ const ya=v=>p1+ph-(v/62)*ph,yl=v=>p2+ph-(v/26)*ph;let s='<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2c3446" stroke-width="3"/></pattern></defs>';
+ // schematic region (age > 3.6)
+ const xA=xs(TMIN,L,Rr),xB=xs(TAU1,L,Rr);
+ for(const p of[p1,p2])s+=`<rect x="${xA}" y="${p}" width="${xB-xA}" height="${ph}" fill="url(#hat)"/>`;
+ if(xmode==='lin'){const x1=L+(4.6-4.51)/4.6*(Rr-L),x2=L+(4.6-4.42)/4.6*(Rr-L);for(const p of[p1,p2])s+=`<rect x="${x1}" y="${p}" width="${x2-x1}" height="${ph}" fill="rgba(255,106,43,.18)"/>`;s+=`<text x="${x1}" y="${p1-6}">impacto 4,51–4,42 Ga</text>`;}
+ s+=`<text x="${xA+4}" y="${p1+16}">esquemático</text>`;
+ // grid
+ for(const v of[0,20,40,60])s+=`<line x1="${L}" x2="${Rr}" y1="${ya(v)}" y2="${ya(v)}" stroke="#222a39"/><text x="${L-6}" y="${ya(v)+4}" text-anchor="end">${v}</text>`;
+ for(const v of[0,6,12,18,24])s+=`<line x1="${L}" x2="${Rr}" y1="${yl(v)}" y2="${yl(v)}" stroke="#222a39"/><text x="${L-6}" y="${yl(v)+4}" text-anchor="end">${v}</text>`;
+ s+=`<text x="${L}" y="${p1-8}" class="hl">Distancia (R⊕)</text><text x="${L}" y="${p2-8}" class="hl">Día solar (h)</text>`;
+ const xt=xmode==='log'?tk.slice(0,8).map(t=>[t[0],t[1]]).filter((t,i)=>W>=520||i%2===0):[4.5,4,3,2,1,0].map(a=>[tauOfAge(a),nf(a,a%1?1:0)+(a===0?' Ga':'')]);
+ for(const t of xt){const x=xs(t[0],L,Rr);s+=`<line x1="${x}" x2="${x}" y1="${p2+ph}" y2="${p2+ph+5}" stroke="#556"/><text x="${x}" y="${p2+ph+20}" text-anchor="middle">${t[1]}</text>`;}
+ s+=`<text x="${Rr}" y="${H-4}" text-anchor="end">${xmode==='log'?'tiempo tras el impacto (años)':'edad (Ga)'}</text>`;
+ // curves
+ let pa='',pl='';for(let i=0;i<=500;i++){const tau=xmode==='log'?10**(LMIN+i/500*(LMAX-LMIN)):Math.max(TMIN,i/500*TMAX);const q=Q(aOfTau(tau)),x=xs(tau,L,Rr).toFixed(1);pa+=(i?'L':'M')+x+','+ya(q.aR).toFixed(1);pl+=(i?'L':'M')+x+','+yl(q.sol/3600).toFixed(1);}
+ s+=`<path d="${pa}" fill="none" stroke="#cfc8b8" stroke-width="2.2"/><path d="${pl}" fill="none" stroke="#ff6a2b" stroke-width="2.2"/>`;
+ // data
+ for(const r of D){const x=xs(tauOfAge(r[1]),L,Rr);const col=r[6]==='Milankovitch'||r[6].startsWith('Milank')?'#3fa9d0':'#f2c14e';
+  const eb=(y,e,f)=>{if(!e)return'';const lo=Array.isArray(e)?e[0]:y-e,hi=Array.isArray(e)?e[1]:y+e;return `<line x1="${x}" x2="${x}" y1="${f(lo)}" y2="${f(hi)}" stroke="${col}" stroke-width="1.5"/>`;};
+  if(r[2]!=null)s+=eb(r[2],r[3],ya)+`<circle cx="${x}" cy="${ya(r[2])}" r="4" fill="${col}" stroke="#0b0e14"><title>${r[0]}: ${r[2]} R⊕</title></circle>`;
+  s+=eb(r[4],r[5],yl)+`<circle cx="${x}" cy="${yl(r[4])}" r="4" fill="${col}" stroke="#0b0e14"><title>${r[0]}: ${r[4]} h</title></circle>`;}
+ // labels for key points
+ const lbl=[[3.22,'Moodies'],[2.46,'Joffre'],[1.4,'Xiamaling']];for(const l of lbl){const r=D.find(d=>d[1]===l[0]);const x=xs(tauOfAge(l[0]),L,Rr);s+=`<text x="${x+7}" y="${yl(r[4])+16}">${l[1]}</text>`;}
+ // legend
+ s+=`<circle cx="${Rr-170}" cy="${p2+ph-42}" r="4" fill="#3fa9d0"/><text x="${Rr-160}" y="${p2+ph-38}">ciclicidad (Farhat tabla D.1)</text><circle cx="${Rr-170}" cy="${p2+ph-22}" r="4" fill="#f2c14e"/><text x="${Rr-160}" y="${p2+ph-18}">ritmitas, conchas, corales</text>`;
+ // cursor
+ const xc=xs(st.tau,L,Rr);s+=`<line x1="${xc}" x2="${xc}" y1="${p1}" y2="${p2+ph}" stroke="#ff6a2b" stroke-dasharray="3 3"/>`;
+ cs.innerHTML=s;cs._g={L,Rr};}
+cs.addEventListener('click',e=>{const g=cs._g;if(!g)return;const r=cs.getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientX-r.left-g.L)/(g.Rr-g.L)));st.tau=xmode==='log'?10**(LMIN+f*(LMAX-LMIN)):Math.max(TMIN,f*4.6e9-(4.6-T0)*1e9);st.tau=Math.min(TMAX,Math.max(TMIN,st.tau));upd();});
+const roC=new ResizeObserver(drawChart);roC.observe($('chart'));
+// ---- impact scenarios
+const SC=[
+ {id:'can',n:'Canónico',fi:.8,ri:.48,b:.72,v:1,res:'disk',
+  row:['Canónico (Canup y Asphaug 2001; Canup 2004)','~0,1–0,15 M⊕ (tamaño de Marte)','≈ v<sub>esc</sub> (v<sub>∞</sub> ≲ 4 km/s), ~45°','≈ 1','70–90 %','La Luna debería diferir isotópicamente de la Tierra; Δ¹⁷O, ⁵⁰Ti y ¹⁸²W son casi idénticos'],
+  d:'<h3>Canónico</h3><p>Un cuerpo del tamaño de Marte (Theia) golpea de refilón a ~45° a velocidad próxima a la de escape. El momento angular coincide con el actual y se forma un disco de ~1–2 masas lunares, en su mayor parte de manto del impactor.</p><p><b>Variante de alta resolución</b> (Kegerreis et al. 2022): con hasta 10⁸ partículas SPH, un satélite queda en órbita directamente en pocas horas y sus capas externas son ricas en material de la proto-Tierra. Restos de Theia podrían ser las grandes provincias de baja velocidad del manto (Yuan et al. 2023).</p>'},
+ {id:'fast',n:'Proto-Tierra rápida',fi:.1,ri:.32,b:.25,v:2,res:'disk',
+  row:['Giro rápido (Ćuk y Stewart 2012)','~0,03–0,1 M⊕','~20 km/s, casi frontal','≈ 2–3 (día previo 2,3–2,7 h)','pequeña','Exige perder el exceso de L por evección; sensible a parámetros'],
+  d:'<h3>Proto-Tierra de giro rápido</h3><p>Un impactor pequeño y veloz golpea una Tierra que ya gira con un día de 2,3–2,7 h. El disco se forma sobre todo con manto terrestre, lo que explica la identidad isotópica. El sistema queda con 2–3 veces el momento angular actual, que pierde después en la resonancia de evección.</p>'},
+ {id:'half',n:'Dos cuerpos semejantes',fi:.5,ri:.93,b:.55,v:1,res:'disk',
+  row:['Dos medios planetas (Canup 2012)','dos de ~0,4–0,5 M⊕','≈ v<sub>esc</sub>','≈ 2','~50 %, mezcla','Requiere perder L; la mezcla debe ser casi perfecta'],
+  d:'<h3>Dos cuerpos semejantes</h3><p>Dos embriones de masa parecida chocan lentamente. Planeta y disco salen con una mezcla casi igual de ambos, de modo que la Luna y la Tierra comparten composición. Como el anterior, deja un exceso de momento angular.</p>'},
+ {id:'syn',n:'Sinestia',fi:.5,ri:.55,b:.8,v:1.6,res:'syn',
+  row:['Sinestia (Lock y Stewart 2017; Lock et al. 2018)','cualquier impacto muy energético','alta','alto (≳ 2)','homogeneizada','Termodinámica difícil de modelar; requiere perder L'],
+  d:'<h3>Sinestia</h3><p>Si el impacto es muy energético y con mucho momento angular, la Tierra se vaporiza parcialmente y supera el límite de corrotación: una estructura de roca vaporizada que se extiende a decenas de miles de km. La Luna se condensa dentro, a decenas de bar y ~4000 K, en unas décadas, y hereda la composición de la Tierra con pérdida de volátiles moderadamente volátiles (K, Zn).</p>'}];
+$('scen').innerHTML=SC.map((s,i)=>`<button data-i="${i}" aria-pressed="${i?'false':'true'}">${s.n}</button>`).join('');
+$('stab').innerHTML=SC.map(s=>'<tr>'+s.row.map((c,j)=>`<td${j===3?' class="n"':''}>${c}</td>`).join('')+'</tr>').join('');
+const ic=$('ic'),ix=ic.getContext('2d');let IW=0,IH=0,cur=0,iu=0,iplay=false,parts=[];
+function irs(){const r=ic.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);IW=r.width;IH=r.height;ic.width=IW*dp;ic.height=IH*dp;ix.setTransform(dp,0,0,dp,0,0);}
+const roI=new ResizeObserver(irs);roI.observe(ic.parentElement);
+const NF=640,CDT=0.25;let CLS=[];
+function clumps(){const rb=[3.1,3.45,3.85,4.3],c=rb.map((r,k)=>({rb:r,th:Math.PI*.75-[0,.1,2.6,.2][k],m:1,al:true,h:k}));const wr=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);CLS=[];
+ for(let s=0;s<=215/CDT;s++){const al=c.filter(o=>o.al);
+  const fr=c.map(o=>{if(!o.al)return null;let best=null;for(const q of al)if(q!==o){const d=Math.abs(wr(o.th-q.th));if(!best||d<best[0])best=[d,q];}let r=o.rb;if(best){const k=sm(1-best[0]/0.7);r=o.rb+((o.rb*o.m+best[1].rb*best[1].m)/(o.m+best[1].m)-o.rb)*k;}return[Math.cos(o.th)*r,Math.sin(o.th)*r];});
+  CLS.push(c.map((o,k)=>{let h=k;while(!c[h].al)h=c[h].h;return[fr[h][0],fr[h][1],h];}));
+  for(const o of c)if(o.al)o.th-=o.rb**-1.5*CDT;
+  for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){const A=c[a],B=c[b];if(A.al&&B.al&&Math.abs(wr(A.th-B.th))<0.03){const M=A.m+B.m;A.rb=(A.rb*A.m+B.rb*B.m)/M;A.m=M;B.al=false;B.h=a;}}}}
+clumps();
+function build(){const s=SC[cur];let seed=11+cur;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;parts=[];
+ const n=s.res==='syn'?300:420,a0=Math.PI*0.75;
+ for(let i=0;i<n;i++){let th=a0+(rnd()-.5)*0.7,x=Math.cos(th)*1.02,y=Math.sin(th)*1.02;
+  const vt=(s.res==='syn'?0.75:0.82)+rnd()*0.45,vr=0.05+rnd()*0.35;let vx=Math.sin(th)*vt+Math.cos(th)*vr,vy=-Math.cos(th)*vt+Math.sin(th)*vr;
+  const tr=[],imp=rnd()<s.fi;let alive=true;
+  for(let f=0;f<NF;f++){for(let k=0;k<12;k++){const r2=x*x+y*y,r3=r2*Math.sqrt(r2),dt=0.012;vx-=x/r3*dt;vy-=y/r3*dt;x+=vx*dt;y+=vy*dt;if(r2<0.96)alive=false;}
+   tr.push(alive?[x,y]:null);if(!alive)break;}
+  if(s.res==='syn'){const r=2.95+rnd()*1.9,a0=rnd()*6.283,w=r**-1.5;for(let f=0;f<NF;f++){const a=a0-w*f*0.144;tr[f]=[Math.cos(a)*r,Math.sin(a)*r];}}
+  let ro=0,nr=0;for(let f=130;f<Math.min(tr.length,260);f++){const q=tr[f];if(q){ro+=Math.hypot(q[0],q[1]);nr++;}}
+  parts.push({tr,imp,out:nr>20&&ro/nr>2.95,c:i%4,d:rnd()*.08,ox:(rnd()-.5)*.6,oy:(rnd()-.5)*.6});}}
+function drawImp(){if(!IW)return;const s=SC[cur],W=IW,H=IH,X=W/2,Y=H/2,sc=Math.min(W,H)/2/(s.res==='syn'?7:5.2),u=iu;ix.clearRect(0,0,W,H);
+ const ER=sc*(s.id==='half'?0.93:1);
+ // approach phase u<0.22
+ const ap=Math.min(1,u/0.22);
+ if(s.res==='syn'&&u>0.25){const k=Math.min(1,(u-.25)/.25),fade=u>.8?1-(u-.8)/.2*.6:1;const gs=ix.createRadialGradient(X,Y,ER*.8,X,Y,sc*6.5*k+ER);gs.addColorStop(0,`rgba(255,170,90,${.75*fade})`);gs.addColorStop(.35,`rgba(220,110,60,${.35*fade})`);gs.addColorStop(1,'rgba(120,40,20,0)');ix.fillStyle=gs;ix.beginPath();ix.arc(X,Y,sc*6.5*k+ER,0,7);ix.fill();}
+ const ge=ix.createRadialGradient(X-ER*.3,Y-ER*.3,ER*.1,X,Y,ER);const hot=u>0.22;
+ ge.addColorStop(0,hot?'#ffd27a':'#c9b79c');ge.addColorStop(.6,hot?'#ff6a2b':'#8a6d55');ge.addColorStop(1,hot?'#6a1a08':'#3a2c22');
+ if(u<0.26){const R2=s.ri*sc,th=Math.PI*0.75;
+  const cxp=X+Math.cos(th)*(sc+R2*0.6)+Math.cos(th+Math.PI/2+0.3)*(1-ap)*sc*5*s.v,cyp=Y+Math.sin(th)*(sc+R2*0.6)+Math.sin(th+Math.PI/2+0.3)*(1-ap)*sc*5*s.v;
+  const gi=ix.createRadialGradient(cxp-R2*.3,cyp-R2*.3,R2*.1,cxp,cyp,R2);gi.addColorStop(0,'#ffb27a');gi.addColorStop(1,'#7a3a1a');ix.fillStyle=gi;ix.beginPath();ix.arc(cxp,cyp,R2*(u>.22?1-(u-.22)/.04*.7:1),0,7);ix.fill();}
+ ix.fillStyle=ge;ix.beginPath();ix.arc(X,Y,ER,0,7);ix.fill();
+ if(s.id==='fast'){ix.strokeStyle='rgba(255,255,255,.5)';ix.lineWidth=1.5;const rot=-u*40;for(let i=0;i<3;i++){ix.beginPath();ix.arc(X,Y,ER*1.12,rot+i*2.1,rot+i*2.1+1);ix.stroke();}ix.lineWidth=1;}
+ if(u>0.22&&u<0.3){ix.fillStyle=`rgba(255,240,200,${1-(u-.22)/.08})`;const th=Math.PI*.75;ix.beginPath();ix.arc(X+Math.cos(th)*sc,Y+Math.sin(th)*sc,sc*.7,0,7);ix.fill();}
+ {const TT=215,t=Math.max(0,(u-.24)/.76*TT),f=Math.floor(t/0.144),syn=s.res==='syn';
+  const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const cs=Math.min(CLS.length-1,Math.floor(t/CDT)),cp=CLS[cs];
+  const cnt=[0,0,0,0];let nOut=0;
+  if(u>0.24){const base=syn?sm((u-.30)/.12):1;
+   parts.forEach((p,i)=>{if(!p.out&&syn)return;const w1=p.out?sm((u-.30-p.d)/.18):0;if(p.out){nOut++;cnt[p.c]+=w1;}
+    if(w1>=1)return;const q=p.tr[Math.min(f,p.tr.length-1)];if(!q||(!p.out&&f>=p.tr.length))return;let x=q[0],y=q[1],al=.8*base;
+    if(p.out){const c=cp[p.c],tx=c[0]+p.ox*(1-w1),ty=c[1]+p.oy*(1-w1);x+=(tx-x)*w1;y+=(ty-y)*w1;al*=1-w1*.6;}
+    else al*=1-sm((u-.32)/.2);
+    if(al<.02)return;ix.fillStyle=p.imp?`rgba(255,150,80,${al})`:`rgba(170,190,215,${al})`;ix.fillRect(X+x*sc-1,Y+y*sc-1,2.2,2.2);});}
+  const ball=(x,y,r)=>{if(r<.6)return;const mx=X+x*sc,my=Y+y*sc,g=ix.createRadialGradient(mx-r*.3,my-r*.3,r*.1,mx,my,r+.1);g.addColorStop(0,'#f2ede2');g.addColorStop(1,'#6d685e');ix.fillStyle=g;ix.beginPath();ix.arc(mx,my,r,0,7);ix.fill();};
+  if(nOut){const R0=0.27*sc,ms=[0,0,0,0];cnt.forEach((c,k)=>{ms[cp[k][2]]+=c/nOut;});
+   cp.forEach((c,k)=>{if(c[2]===k)ball(c[0],c[1],R0*Math.cbrt(ms[k]));});}}
+ ix.setLineDash([4,5]);ix.strokeStyle='#b0605a';ix.beginPath();ix.arc(X,Y,2.88*sc,0,7);ix.stroke();ix.setLineDash([]);
+ ix.font='13px "Red Hat Text",sans-serif';ix.fillStyle='#b0605a';ix.fillText('límite de Roche',X+2.88*sc*.72+4,Y+2.88*sc*.72+14);
+ const tt=u<.22?'Aproximación':u<.3?'Contacto':s.res==='syn'?(u<.30?'Sinestia: roca vaporizada en corrotación':u<.52?'La roca se condensa en gotas y lunitas dentro de la sinestia':u<.96?'Las lunitas interiores alcanzan a las exteriores y se funden':'Una sola Luna (décadas)'):(u<.34?'Chorro de material y disco circunterrestre':u<.52?'Fuera del límite de Roche los restos se agrupan en lunitas; dentro, caen a la Tierra':u<.96?'Las lunitas interiores, más rápidas, alcanzan a las exteriores y se funden':'Una sola Luna');
+ $('itag').innerHTML=`<span style="color:#ece7dc">${tt}</span><br><span style="color:#ff9650">■</span> impactor <span style="color:#aabed7">■</span> proto-Tierra`;
+ $('itime').textContent=u<.22?'antes':u<.3?'0 h':s.res==='syn'?(u<.52?'horas–días':'~10 años'):(u<.52?'horas':'horas–100 años');}
+function selScen(i){cur=i;[...$('scen').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('sdesc').innerHTML=SC[i].d;build();iu=0;$('isl').value=0;}
+$('scen').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selScen(+b.dataset.i);});
+$('isl').addEventListener('input',e=>{iu=e.target.value/1000;iplay=false;$('iplay').textContent='▶ Reproducir';});
+$('iplay').addEventListener('click',()=>{iplay=!iplay;if(iplay&&iu>=1)iu=0;$('iplay').textContent=iplay?'❚❚ Pausa':'▶ Reproducir';});
+let il=performance.now();function iloop(t){const dt=Math.min(.05,(t-il)/1000);il=t;if(iplay){iu=Math.min(1,iu+dt/20);$('isl').value=Math.round(iu*1000);if(iu>=1){iplay=false;$('iplay').textContent='▶ Reproducir';}}drawImp();requestAnimationFrame(iloop);}
+selScen(0);iu=0.85;$('isl').value=850;
+// ---- timeline
+const TL=[['0 – horas','Impacto. Vapor de silicato y disco o sinestia. Con alta resolución, un satélite puede quedar en órbita en horas (Kegerreis et al. 2022).',0],
+ ['1 – 100 años','La Luna acreta desde el disco en menos de un año a un siglo (Ida et al. 1997; Salmon y Canup 2012), a ~3–5 R⊕: fuera del límite de Roche (2,9 R⊕) y de la órbita síncrona, así que se aleja. Día terrestre de ~5 h.',0],
+ ['~10³ años','La atmósfera de vapor de roca se condensa; superficie por encima de ~2000 K.',0],
+ ['10³ – ~2×10⁶ años','Océano de magma bajo atmósfera de vapor (~100 bar de H₂O y decenas a ~100 bar de CO₂). La emisión al espacio está limitada a ~280 W/m² (límite de Simpson–Nakajima), por lo que el manto tarda ~1–5 Ma en solidificar (Elkins-Tanton 2008; Lebrun et al. 2013; Hamano et al. 2013). El calor de marea de una Luna cercana pudo alargarlo (Zahnle et al. 2015).',0],
+ ['~2 – 10 Ma','Lluvia y primer océano, caliente (~500 K) bajo ~100 bar de CO₂ (Sleep et al. 2001; Zahnle et al. 2007). La Luna está a ~12–17 R⊕: marea de equilibrio de decenas de metros.',1],
+ ['10 – 100 Ma','El CO₂ pasa a carbonatos de la corteza oceánica y se subduce; la superficie se templa (Sleep et al. 2001).',1],
+ ['~70 Ma · 4,36 Ga','Anortositas lunares ferroanas: cristalización del océano de magma lunar (Borg et al. 2011).',0],
+ ['4,40 Ga','Circón detrítico de Jack Hills, 4404 ± 8 Ma (Wilde et al. 2001; edad confirmada por tomografía atómica, Valley et al. 2014), con δ¹⁸O hasta ~+7 ‰: magma derivado de corteza alterada por agua líquida.',1],
+ ['4,2 – 3,8 Ga','Bombardeo. El «pico tardío» de ~3,9 Ga se discute; puede ser la cola de un flujo decreciente (Boehnke y Harrison 2016; Bottke y Norman 2017). El barniz tardío (~0,5 % de la masa terrestre) aportó los siderófilos del manto.',0],
+ ['3,8 – 3,7 Ga','Sedimentos y lavas almohadilladas de Isua (Groenlandia): océano permanente atestiguado.',1]];
+$('tl').innerHTML=TL.map(t=>`<li class="${t[2]?'w':''}"><span class="t">${t[0]}</span><span>${t[1]}</span></li>`).join('');
+// ---- D/H
+const DH=[['Nebulosa protosolar (H₂)',2.1e-5,1.6e-5,2.6e-5,'Geiss y Gloeckler 1998','#8a93a6'],
+ ['Manto profundo, isla de Baffin',1.22e-4,1.18e-4,1.26e-4,'Hallis et al. 2015','#3fa9d0'],
+ ['Condritas de enstatita',1.40e-4,1.34e-4,1.46e-4,'Piani et al. 2020','#cfc8b8'],
+ ['Condritas carbonáceas CI, CM',1.55e-4,1.40e-4,1.70e-4,'Alexander et al. 2012','#cfc8b8'],
+ ['103P/Hartley 2',1.61e-4,1.37e-4,1.85e-4,'Hartogh et al. 2011','#f2c14e'],
+ ['46P/Wirtanen',1.61e-4,0.96e-4,2.26e-4,'Lis et al. 2019','#f2c14e'],
+ ['Cometas de la nube de Oort',3.0e-4,2.5e-4,3.5e-4,'Halley, Hale-Bopp y otros','#f2c14e'],
+ ['67P/Churyumov–Gerasimenko',5.3e-4,4.6e-4,6.0e-4,'Altwegg et al. 2015','#f2c14e']];
+const dh=$('dh');
+function drawDH(){const W=dh.clientWidth,H=dh.clientHeight;if(!W)return;const L=10,Rr=W-12,T=10,B=34,rh=(H-T-B)/DH.length,lx=v=>L+(Math.log10(v)+5)/2*(Rr-L);let s='';
+ for(const v of[1e-5,3e-5,1e-4,3e-4,1e-3]){const x=lx(v);s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="#222a39"/><text x="${x}" y="${H-B+18}" text-anchor="${v===1e-5?'start':v===1e-3?'end':'middle'}">${v>=1e-4?nf(v*1e4,0)+'×10⁻⁴':nf(v*1e5,0)+'×10⁻⁵'}</text>`;}
+ const xo=lx(1.5576e-4);s+=`<line x1="${xo}" x2="${xo}" y1="${T}" y2="${H-B}" stroke="#3fa9d0" stroke-width="2"/><text x="${xo}" y="${H-4}" text-anchor="middle" class="hl">océano</text>`;
+ DH.forEach((r,i)=>{const y=T+rh*i+rh*.62,x=lx(r[1]);const right=x>W*0.55;s+=`<text x="${right?Rr:L}" y="${y-11}" text-anchor="${right?'end':'start'}" class="hl">${r[0]}</text><line x1="${lx(r[2])}" x2="${lx(r[3])}" y1="${y}" y2="${y}" stroke="${r[5]}" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${r[5]}" stroke="#121722" stroke-width="2"><title>${r[0]}: ${r[1].toExponential(2)} (${r[4]})</title></circle>`;});
+ dh.innerHTML=s;}
+const roD=new ResizeObserver(drawDH);roD.observe($('dhf'));
+// ---- refs
+const RF=['Alexander C.M.O’D. et al. 2012, Science 337, 721.','Altwegg K. et al. 2015, Science 347, 1261952.','Barboni M. et al. 2017, Sci. Adv. 3, e1602365.','Boehnke P., Harrison T.M. 2016, PNAS 113, 10802.','Borg L.E. et al. 2011, Nature 477, 70.','Bottke W.F., Norman M.D. 2017, Annu. Rev. Earth Planet. Sci. 45, 619.','Canup R.M. 2004, Icarus 168, 433; 2012, Science 338, 1052.','Canup R.M., Asphaug E. 2001, Nature 412, 708.','Ćuk M., Stewart S.T. 2012, Science 338, 1047.','de Winter N.J. et al. 2020, Paleoceanogr. Paleoclimatol. 35, e2019PA003723.','Elkins-Tanton L.T. 2008, EPSL 271, 181.','Eulenfeld T., Heubeck C. 2023, JGR Planets 128, e2022JE007466 (arXiv 2207.05464).','Farhat M. et al. 2022, A&A 665, L1.','Fischer-Gödde M. et al. 2020, Nature 579, 240.','Geiss J., Gloeckler G. 1998, Space Sci. Rev. 84, 239.','Hallis L.J. et al. 2015, Science 350, 795.','Hamano K. et al. 2013, Nature 497, 607.','Hartogh P. et al. 2011, Nature 478, 218.','Ida S. et al. 1997, Nature 389, 353.','Kegerreis J.A. et al. 2022, ApJL 937, L40.','Lantink M.L. et al. 2022, PNAS 119, e2117146119.','Lebrun T. et al. 2013, JGR Planets 118, 1155.','Lis D.C. et al. 2019, A&A 625, L5.','Lock S.J., Stewart S.T. 2017, JGR Planets 122, 950; Lock et al. 2018, JGR Planets 123, 910.','Maurice M. et al. 2020, Sci. Adv. 6, eaba8949.','Meyers S.R., Malinverno A. 2018, PNAS 115, 6363.','Mitchell R.N., Kirscher U. 2023, Nat. Geosci. 16, 567.','Piani L. et al. 2020, Science 369, 1110.','Salmon J., Canup R.M. 2012, ApJ 760, 83.','Sleep N.H. et al. 2001, PNAS 98, 3666.','Valley J.W. et al. 2014, Nat. Geosci. 7, 219.','Wang K., Jacobsen S.B. 2016, Nature 538, 487.','Wells J.W. 1963, Nature 197, 948.','Wilde S.A. et al. 2001, Nature 409, 175.','Williams G.E. 2000, Rev. Geophys. 38, 37.','Williams J.G., Boggs D.H. 2016, Celest. Mech. Dyn. Astron. 126, 89.','Wisdom J., Tian Z. 2015, Icarus 256, 138.','Young E.D. et al. 2016, Science 351, 493.','Yuan Q. et al. 2023, Nature 623, 95.','Zahnle K. et al. 2007, Space Sci. Rev. 129, 35; Zahnle et al. 2015, EPSL 427, 74.','Zhang J. et al. 2012, Nat. Geosci. 5, 251.'];
+$('refs').innerHTML=RF.map(r=>`<p>${r}</p>`).join('');
+upd();requestAnimationFrame(loop);requestAnimationFrame(iloop);
+}
+</script>
+<script>(function(){const S=[...document.querySelectorAll('body>section.band')],ev=S[0],im=S.find(x=>x.querySelector('#scen'));
+S.forEach(x=>{if(x!==ev&&x!==im)x.style.display='none'});
+if(im){const w=im.querySelector('.wrap');[...w.children].forEach(c=>{if(!(c.tagName==='H2'||c.classList.contains('two3')||(c.tagName==='P'&&c===w.querySelector('p'))))c.style.display='none'})}
+const bar=document.getElementById('lsel'),names=['Evolución Tierra–Luna'].concat([...document.querySelectorAll('#scen button')].map(b=>b.textContent));
+function go(i){[...bar.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));ev.style.display=i?'none':'';if(im)im.style.display=i?'':'none';
+if(i){const b=document.querySelectorAll('#scen button')[i-1];if(b)b.click()}window.dispatchEvent(new Event('resize'));try{localStorage.setItem('luna-web',i)}catch(e){}}
+names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(i);bar.appendChild(b)});
+let i0=0;try{i0=+localStorage.getItem('luna-web')||0}catch(e){}go(i0<names.length?i0:0)})();</script>
+<style>#scen{display:none!important}</style>
+</body>
+</html>

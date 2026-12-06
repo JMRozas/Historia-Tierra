@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Futuro de la Tierra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: lámina científica para especialista, hermana del simulador de la Luna
+   IDEA cuaderno de prospectiva geofísica: un globo que avanza en el tiempo con su ficha de efemérides
+   PICTURE globo ortográfico con continentes extrapolados (0–50 Ma) y ensamblaje esquemático del supercontinente elegido
+   COLOUR fondo noche #0b0e14, tinta hueso, magma #ff6a2b (Sol, umbrales), océano #3fa9d0, tierra salvia
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT portátil: globo grande a la izquierda, efemérides a la derecha; móvil: globo, deslizador, efemérides */
+:root{color-scheme:dark;--bg:#0b0e14;--bg2:#121722;--line:#273042;--ink:#ece7dc;--mute:#a3a9b6;--mag:#ff6a2b;--sea:#3fa9d0;--land:#8fae7a;--warn:#f2c14e;--ice:#e9f2f6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:.4em}
+h3{font-size:18px;font-weight:700;margin:1em 0 .3em}
+a{color:var(--sea)}
+p{margin:.5em 0;max-width:72ch}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.lede{color:var(--mute);max-width:72ch}
+.links{font-size:14px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;height:min(64vh,620px);min-height:360px;background:radial-gradient(circle at 50% 50%,#141a26,#07090d 70%);border:1px solid var(--line);border-radius:6px;overflow:hidden;touch-action:none;cursor:grab}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none;right:12px}
+.phase{position:absolute;left:12px;top:30px;right:12px;font-size:15px;pointer-events:none;font-weight:500}
+.vbtn{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.vbtn button{font-size:13px;min-height:34px;padding:4px 10px}
+.eph{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:#0e121b;display:flex;flex-direction:column;gap:2px}
+.age{font-family:"Red Hat Display";font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1}
+.agesub{color:var(--mute);font-size:14px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
+.row span{color:var(--mute)}
+.row b.m{color:var(--mute);font-weight:500}
+.state{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var(--mute)}
+.ctrl{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+button{font:500 15px "Red Hat Text",sans-serif;background:#1a2130;color:var(--ink);border:1px solid #3a465e;border-radius:4px;padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--sea)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+button[aria-pressed=true]{background:var(--sea);color:#06121a;border-color:var(--sea)}
+input[type=range]{width:100%;accent-color:var(--mag);height:44px}
+.ticks{position:relative;height:30px;font-size:13px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:0}
+.ticks span:first-child{transform:none}.ticks span:first-child::before{left:0}.ticks span:last-child{transform:translateX(-100%)}.ticks span:last-child::before{left:100%}
+.ticks span::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1px solid #556}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.presets button{font-size:14px;padding:6px 10px;min-height:36px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{font-size:14px;padding:6px 10px;min-height:38px}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Red Hat Text",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.alt svg text{stroke:var(--bg2)}
+svg .hl{fill:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:6px;background:#0e121b;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.card canvas{width:100%;aspect-ratio:1;display:block}
+.card .when{color:var(--mag);font-family:"Red Hat Display";font-weight:700}
+.card p{font-size:15px;margin:.2em 0}
+.card button{margin-top:auto;font-size:14px;min-height:38px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:3px solid var(--warn);padding:4px 12px;font-size:15px;margin:12px 0}
+.big{font-family:"Red Hat Display";font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.tl .t{font-family:"Red Hat Display";font-weight:700;color:var(--mag)}
+.tl li.w .t{color:var(--sea)}
+.refs{font-size:14px;color:var(--mute);columns:2 380px;column-gap:32px}
+.refs p{margin:0 0 6px;break-inside:avoid}
+[hidden]{display:none!important}
+#stage.full{position:fixed;inset:0;z-index:50;background:var(--bg);padding:10px 14px;display:flex;flex-direction:column;overflow:auto}
+#stage.full .view{flex:1 1 auto;height:auto;min-height:300px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:13px}th,td{padding:6px 4px}}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin-top:8px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px 8px;text-align:left;min-height:52px;display:flex;flex-direction:column;gap:0;color:var(--mute)}
+.tabs button b{font:700 17px "Red Hat Display",sans-serif;color:var(--ink)}
+.tabs button span{font-size:13px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--mag);color:var(--ink)}
+.tabs button:hover{border-bottom-color:#556}
+.tabs button[aria-selected=true]:hover{border-bottom-color:var(--mag)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.15)}
+.vbtn{flex-wrap:wrap;justify-content:flex-end;left:10px}
+@media(max-width:600px){.tabs button{flex:1 1 0;padding:8px 4px 6px}.tabs button b{font-size:14px}.tabs button span{font-size:11px}.vbtn button{font-size:12px;padding:3px 7px;min-height:30px}}
+</style>
+<script>/* web ligera: JSON comprimidos */(function(){const F=window.fetch.bind(window),D=[];
+function und(x){if(Array.isArray(x)){if(x.length>=4&&x.every(Number.isInteger)){for(let i=2;i<x.length;i++)x[i]+=x[i-2];return x}x.forEach(und);return x}if(x&&typeof x==='object')Object.values(x).forEach(und);return x}
+window.fetch=function(u,o){if(typeof u!=='string'||!/\.json$/.test(u)||/^[a-z]+:/i.test(u))return F(u,o);
+return F(u+'.gz',o).then(async r=>{if(!r.ok)return r;const b=new Uint8Array(await r.arrayBuffer());let t;
+if(b[0]===31&&b[1]===139)t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();else t=new TextDecoder().decode(b);
+const nm=u.split('/').pop();if(D.includes(nm))t=JSON.stringify(und(JSON.parse(t)));
+return new Response(t,{status:200,headers:{'Content-Type':'application/json'}})})}})();</script><style>#scen button[data-i="4"],#tabs,.top .links,body>section.band:not(:nth-of-type(-n+2)){display:none!important}</style>
+</head>
+<body>
+<style>.wnav{font:500 13px/1.4 Inter,system-ui,sans-serif;background:#0b0f17;border-bottom:1px solid #2a3142;padding:7px 14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.wnav a{color:#9fc3ff;text-decoration:none}.wnav a:hover{text-decoration:underline}.wnav b{color:#e8ecf3;font-weight:600}</style><nav class="wnav"><a href="../index.html">← Atlas del tiempo profundo</a><a href="../evolucion_humana.html">Evolución humana</a><b>Futuro de la Tierra</b></nav>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+<div class="top">
+ <div><h1>El futuro de la Tierra</h1>
+ <p class="lede">Cuatro modelos del próximo supercontinente (Davies et al. 2018), en globo o mapamundi, con el clima esperado y las cordilleras. Todo lo que sigue es modelo; cada cifra lleva su fuente y su incertidumbre.</p></div>
+ <p class="links">Compañeros: <a href="../index.html">Atlas del tiempo profundo</a> · <a href="../luna.html">Origen y alejamiento de la Luna</a> · <a href="../evolucion_humana.html">Evolución humana</a></p>
+</div>
+<div class="tabs" role="tablist" id="tabs">
+ <button role="tab" data-t="1" aria-selected="false"><b>1 · Glaciaciones</b><span>próximo millón de años</span></button>
+ <button role="tab" data-t="2" aria-selected="true"><b>2 · Supercontinentes</b><span>0–250 Ma</span></button>
+ <button role="tab" data-t="3" aria-selected="false"><b>3 · Final de la Tierra</b><span>0,25–7,6 Ga</span></button>
+</div>
+</div></section>
+
+<section class="band" data-tab="23"><div class="wrap">
+<div class="hero">
+ <div id="stage">
+  <div class="view" id="view"><canvas id="cv"></canvas><div class="load" id="load">Cargando costas, polos de rotación y clima…</div>
+   <div class="tag" id="tag">Arrastra para girar el globo</div><div class="phase" id="phase"></div>
+   <div class="vbtn"><button id="clim" aria-pressed="true" data-tab="2">Clima esperado</button><button id="mtn" aria-pressed="true" data-tab="2">Cordilleras</button><button id="cities" aria-pressed="true">Ciudades</button><button id="blocks" aria-pressed="false">Color por continente</button><button id="recenter">Centrar</button><button id="mapb" aria-pressed="false">Mapamundi</button><button id="full" aria-pressed="false">Pantalla completa</button></div></div>
+  <div class="ctrl"><button id="play">▶ Animar</button><input type="range" id="sl" min="0" max="1000" value="0" aria-label="Tiempo futuro"></div>
+  <div class="ticks" id="ticks"></div>
+  <div class="seg" id="scen" role="group" aria-label="Escenario de supercontinente"></div>
+  <div class="legend" id="legend" data-tab="2"></div>
+  <div class="presets" id="presets"></div>
+ </div>
+ <aside class="eph" aria-live="polite">
+  <div class="age" id="age">+0 Ma</div><div class="agesub" id="agesub">desde hoy</div>
+  <div class="row"><span>Luminosidad solar</span><b id="eL"></b></div>
+  <div class="row"><span>Constante solar en la Tierra</span><b id="eS"></b></div>
+  <div class="row"><span>Distancia Tierra–Luna</span><b id="eA"></b></div>
+  <div class="row"><span>Duración del día solar</span><b id="eD"></b></div>
+  <div class="row"><span>Mes sideral</span><b id="eM"></b></div>
+  <div class="row"><span>Eclipses totales de Sol</span><b id="eE"></b></div>
+  <div class="row"><span>Geografía</span><b id="eG" class="m"></b></div>
+  <div class="state" id="eSt"></div>
+  <p class="note" style="margin-top:8px">Luminosidad: ley de Gough (1981), válida en la secuencia principal. Luna: momento angular conservado y recesión de marea ∝ a<sup>−11/2</sup> calibrada con 3,83 cm/a (LLR); sin océanos tras ~1,5 Ga la disipación cae un orden de magnitud (valores en gris, orden de magnitud). Detalle en el <a href="../luna.html">simulador de la Luna</a>.</p>
+ </aside>
+</div>
+</div></section>
+
+<section class="band alt" data-tab="2"><div class="wrap two">
+ <div>
+  <h2>Clima esperado y cordilleras: cómo se calculan</h2>
+  <p><b>Clima.</b> Es un modelo empírico, no una simulación climática. Con el clima actual (CRU CL 2.0, New et al. 2002, clasificado en Köppen según Peel et al. 2007 y agrupado en seis clases) se entrena un bosque aleatorio que predice la clase a partir de la latitud y de la geometría de la tierra: distancia a la costa, distancia al océano a barlovento y a sotavento según los vientos zonales, distancia al mar hacia el polo y hacia el ecuador, y fracción de tierra en 1000 y 3000 km. Después se aplica a la geografía de cada escenario cada 5 Ma, con tres límites físicos para que el modelo no extrapole fuera de lo observado sin relieve: hielo continental solo por encima de 60° de latitud (todo el hielo actual lo está), tundra por encima de 45° y clima continental o boreal por encima de 35°. Supone CO₂ preindustrial (≈280 ppm) e ignora la topografía, los cambios de circulación oceánica y el Sol un 2–2,5 % más brillante a +250 Ma, que añadiría unos 2–4 °C.</p>
+  <p><b>Fiabilidad.</b> En validación espacial (entrenando con unas regiones y prediciendo otras) acierta el 60–65 % de las celdas. Reproduce bien el gradiente latitudinal y la aridez del interior continental, pero no los monzones ni los desiertos de sombra orográfica. Sirve para ver tendencias, no para leer el clima de un punto concreto.</p>
+  <p><b>Cordilleras.</b> Se marca como orógeno de colisión toda celda donde la litosfera continental de dos placas (polígonos de Matthews et al. 2016) llega a solaparse en el modelo rígido de Davies et al. Desde ese momento el cinturón viaja con sus placas. Las cordilleras actuales (CRU, cota media &gt; 1500 m en celdas de 0,5°) se dibujan cada vez más tenues: las cadenas de 250–300 Ma como los Apalaches o los Urales aún conservan 1–2 km de relieve.</p>
+ </div>
+ <div>
+  <h3>Comparación con simulaciones publicadas</h3>
+  <p class="note">Farnsworth et al. (2023) simulan Pangea Ultima con HadCM3L: con 280 ppm el 54 % de la tierra sigue habitable para mamíferos; el interior es árido y caluroso. Way et al. (2021, ROCKE‑3D) encuentran casquetes en los polos de Amasia y ninguno en Aurica, ecuatorial. El modelo empírico da el mismo signo en ambos casos: Amasia acumula tundra y hielo; Aurica, trópico húmedo y desierto.</p>
+  <div class="warn">El hielo es la clase menos fiable: solo hay dos ejemplos actuales (Groenlandia y la Antártida), así que el modelo pone hielo en casi cualquier tierra polar extensa.</div>
+  <h3>¿Por qué desaparece el hielo del norte?</h3>
+  <p class="note">El mapa solo muestra hielo continental; el hielo marino del Ártico no se representa. Hoy el único casquete del hemisferio norte es Groenlandia, y en Davies et al. deriva hacia el sur: a +250 Ma su centro queda hacia 51° N en Pangea Ultima y 47° N en Aurica, y oscila entre 62° y 76° N en Novopangea. Por debajo de unos 70° N el modelo empírico la clasifica como tundra o boreal, igual que hoy las islas árticas canadienses a esa latitud. Solo en Amasia, que se reúne alrededor del polo norte, aparece tierra polar extensa y vuelve el hielo. Además, el casquete actual de Groenlandia persiste en parte por histéresis (heredado de la última glaciación); uno nuevo necesitaría condiciones más frías que las preindustriales, y a +250 Ma el Sol es un 2–2,5 % más brillante.</p>
+ </div>
+</div></section>
+
+<section class="band" data-tab="2"><div class="wrap">
+ <h2>Cuatro supercontinentes posibles, todos dentro de 200–300 Ma</h2>
+ <p>Cada escenario es el modelo GPlates publicado por Davies, Green y Duarte (2018, Global and Planetary Change): polos de rotación absolutos para diez placas continentales (litosfera continental de Matthews et al. 2016, en azul claro bajo las costas actuales), interpolados por pyGPlates cada 2 Ma, con las zonas de subducción (rojo) y dorsales (discontinuas) que los autores dibujaron cada 25 Ma. Es cinemática guiada por hipótesis sobre qué océano empieza a subducir, no un modelo dinámico del manto. La opción «Solo movimiento actual» extrapola en cambio la rotación de los últimos 10 Ma de MULLER2019 hasta +100 Ma (marco de puntos calientes); para ella no se calcula clima.</p>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band alt" data-tab="1"><div class="wrap two">
+ <div>
+  <h2>La próxima glaciación depende de cuánto carbono quememos</h2>
+  <p>Insolación máxima de verano a 65° N (solución orbital La2004 de Laskar et al.) frente al umbral de inicio glacial de Ganopolski et al. (2016): f<sub>cr</sub> = 466 − 77·ln(CO₂/280) W m⁻². Donde la curva cae bajo el umbral, el modelo CLIMBER‑2 permite la nucleación de casquetes en el hemisferio norte. El CO₂ añadido decae con la respuesta al impulso de Lord et al. (2016).</p>
+  <div class="seg" id="emis" role="group" aria-label="Emisión acumulada"></div>
+  <div class="ctrl" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="note">CO₂ natural de fondo</span><input type="range" id="bg" min="240" max="285" step="1" value="270" aria-label="CO2 natural de fondo"><b id="bgv" style="white-space:nowrap">270 ppm</b></div>
+  <p class="note" style="margin:4px 0 0"><span style="color:#7d8597">━</span> insolación pasada · <span style="color:#ece7dc">━</span> insolación futura · <span style="color:#ff6a2b">━</span> umbral f<sub>cr</sub>(CO₂) · <span style="color:#3fa9d0">▮</span> inicio glacial posible</p>
+  <div class="fig" id="gfig" style="min-height:400px"><svg id="gsv"></svg></div>
+ </div>
+ <div>
+  <p class="note">Primera ventana de inicio glacial en este cálculo</p>
+  <div class="big" id="gres">—</div>
+  <p class="note" id="gco2"></p>
+  <div class="warn"><b>Masas de hielo: pendiente.</b> Esta pestaña solo aplica el criterio de umbral; no simula cuánto hielo se acumula. Intenté reproducir el modelo de volumen de hielo de Talento y Ganopolski (2021), pero mi versión no mantenía el interglacial actual y adelantaba la glaciación natural a +17 ka (el artículo da ≈50 ka), así que no la muestro. La evolución del hielo se tratará en el proyecto de glaciaciones; mientras tanto, la tabla recoge los resultados publicados.</div>
+  <h3>Modelo completo de Talento y Ganopolski (2021)</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Emisión acumulada</th><th>Inicio glacial</th><th>Glacial pleno (v ≥ 0,5 del UMG)</th></tr></thead>
+   <tbody>
+    <tr><td>Natural</td><td class="n">≈ 50 ka</td><td class="n">≈ 90 ka</td></tr>
+    <tr><td>500 Pg C</td><td>muy improbable en 120 ka</td><td class="n">no antes de ≈ 180 ka</td></tr>
+    <tr><td>1000 Pg C</td><td>—</td><td class="n">≈ 550 ka o 600–700 ka</td></tr>
+    <tr><td>3000 Pg C</td><td>≥ 600 ka</td><td class="n">no antes de ≈ 670 ka</td></tr>
+   </tbody></table></div>
+  <p class="note">Hasta 2025 se han emitido del orden de 700 Pg C (combustibles fósiles, cemento y cambio de uso del suelo, Global Carbon Budget). Por encima de 3000 Pg C el método deja de valer: podría fundirse parte de la Antártida.</p>
+  <p class="note">Respuesta al impulso usada: amplitudes medianas 6 %, 8 %, 35 %, 43 % y 7 % con τ = 1,2 a, 36 a, 730 a, 11 ka y 268 ka (Lord et al. 2016). En el artículo dependen de la emisión (polinomios cúbicos de su tabla S3, no reproducidos aquí), así que con emisiones grandes la cola real es algo más larga.</p>
+ </div>
+</div></section>
+
+<section class="band alt" data-tab="3"><div class="wrap two">
+ <div>
+  <h2>El Sol se enciende un 1 % cada 110 Ma</h2>
+  <p>La luminosidad crece porque el núcleo se enriquece en helio, se contrae y se calienta. El CO₂ cae por meteorización de silicatos, más rápida con el calor, hasta dejar sin carbono a la fotosíntesis. Las líneas horizontales son los umbrales climáticos propuestos; las verticales, los hitos biológicos.</p>
+  <div class="fig" id="sfig" style="min-height:400px"><svg id="ssv"></svg></div>
+ </div>
+ <div>
+  <h3>Umbrales de pérdida de los océanos</h3>
+  <div class="scroll"><table><thead><tr><th>Estudio</th><th>Umbral</th><th>Fecha</th></tr></thead><tbody>
+   <tr><td>Modelos 1D (Kasting y otros)</td><td class="n">+6 % S</td><td class="n">≈ 0,65 Ga</td></tr>
+   <tr><td>Leconte et al. 2013 (MCG 3D)</td><td class="n">375 W m⁻² (S/4)</td><td class="n">≥ 1 Ga</td></tr>
+   <tr><td>Wolf y Toon 2014 (MCG 3D)</td><td class="n">+15,5 % S</td><td class="n">≥ 1,5 Ga</td></tr>
+  </tbody></table></div>
+  <p class="note">Tras el invernadero húmedo, el vapor alcanza la estratosfera, se fotodisocia y el hidrógeno escapa: los océanos se pierden en unos cientos de millones de años. Las nubes son la principal incertidumbre de los MCG.</p>
+  <h3>La biosfera</h3>
+  <p class="note">Desoxigenación de la atmósfera (O₂ &lt; 1 % del actual) a 1,08 ± 0,14 Ga (1σ), casi siempre antes del invernadero húmedo; el metano sube y puede formar neblina orgánica (Ozaki y Reinhard 2021, ~400 000 simulaciones COPSE). Plantas C3 sin CO₂ suficiente (≈150 ppm) hacia 0,5 Ga y C4 (≈10 ppm) hacia 0,9 Ga (Caldeira y Kasting 1992). Refugios microbianos hasta ≈2,8 Ga (O’Malley-James et al. 2013).</p>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Cronología</h2>
+ <ul class="tl" id="tl"></ul>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+ <div>
+  <h2>Qué es incierto</h2>
+  <p data-tab="1"><b>Glaciaciones.</b> El umbral de Ganopolski es empírico de CLIMBER‑2; K tiene una gran dispersión entre miembros del conjunto. La cola del CO₂ depende de la meteorización.</p>
+  <p data-tab="2"><b>Placas.</b> Los modelos de Davies et al. fijan polos cada 25–50 Ma y los cuerpos se mueven rígidamente: no hay deformación ni crecimiento continental, y las islas oceánicas no se dibujan. La extrapolación del movimiento actual supone polos de Euler constantes. La disyuntiva entre escenarios (¿se cierra el Atlántico, el Pacífico, ambos o el Ártico?) es justamente lo que no se sabe.</p>
+  <p data-tab="2"><b>Clima de supercontinente.</b> Los resultados dependen del CO₂ supuesto (Farnsworth et al. 2023 estiman 621 ppm, 410–816 ppm, con SCION) y de la topografía (Way et al. 2021). El mapa de clima de esta página fija el CO₂ preindustrial y no tiene relieve.</p>
+  <p data-tab="2"><b>Cordilleras.</b> El solapamiento de bloques rígidos marca dónde y cuándo chocan los continentes, no la altura ni la anchura real del orógeno; en la naturaleza la corteza se engrosa y se pliega en lugar de superponerse. Algunas franjas salen en límites internos (por ejemplo, entre África y Somalia), donde el modelo rígido hace converger dos placas que en realidad no forman una cordillera.</p>
+  <p data-tab="3"><b>Sol y biosfera.</b> La fecha de pérdida de océanos se movió de 0,65 a ≥1,5 Ga al pasar de modelos 1D a 3D; la desoxigenación depende del flujo de poder reductor del manto.</p>
+  <p data-tab="23"><b>Luna.</b> La tasa de recesión actual (3,83 cm/a) es anómalamente alta por la resonancia del océano; usarla como referencia sobrestima el alejamiento.</p>
+ </div>
+ <div class="refs" id="refs"></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(x,d=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CITIES=[["Madrid",-3.7,40.42,"EU",[0.014688,0.022123,-0.030541]],["Barcelona",2.17,41.39,"EU",[0.014688,0.022123,-0.030541]],["Sevilla",-5.98,37.39,"EU",[0.014688,0.022123,-0.030541]],["Bilbao",-2.93,43.26,"EU",[0.014688,0.022123,-0.030541]],["Las Palmas",-15.41,28.12,"AF",[-0.005883,0.031465,-0.039656]],["París",2.35,48.86,"EU",[0.012028,0.022242,-0.032774]],["Nueva York",-74.0,40.71,"NA",[0.001431,0.034224,0.005143]],["Los Ángeles",-118.24,34.05,"NA",[0.001431,0.034224,0.005144]],["Ciudad de México",-99.13,19.43,"NA",[0.001431,0.034222,0.005144]],["Buenos Aires",-58.38,-34.6,"SA",[0.016404,0.013044,0.011688]],["El Cairo",31.24,30.04,"AF",[-0.005883,0.031465,-0.039656]],["Ciudad del Cabo",18.42,-33.92,"AF",[-0.005883,0.031465,-0.039656]],["Nairobi",36.82,-1.29,"AF",[0.00018,0.037303,-0.04766]],["Bombay",72.88,19.08,"EU",[-0.057725,0.001585,-0.076199]],["Pekín",116.4,39.9,"EE",[0.012028,0.022242,-0.032774]],["Tokio",139.69,35.69,"EE",[0.012022,0.022248,-0.032767]],["Sídney",151.21,-33.87,"AU",[-0.075518,-0.051673,-0.058507]]];
+const CENT={"EE":[-0.49203,0.60522,0.6258],"EU":[0.23204,0.52822,0.81679],"AF":[0.7763,0.5462,0.31469],"SA":[0.42991,-0.86106,-0.27158],"NA":[-0.25253,-0.461,0.85071],"AU":[-0.89738,0.43956,-0.0386],"AN":[0.12091,-0.09384,-0.98822]};
+const BCOL={NA:'#c9705f',SA:'#d9a05a',AF:'#c8b65a',EU:'#7fa8c9',EE:'#6a8fb3',AU:'#83b27a',AN:'#b7bcc4'};
+const SC=[
+ {k:'PU',n:'Pangea Ultima',T:250,
+  who:'idea de Scotese (Pangea Proxima)',
+  how:'El Atlántico empieza a subducir bajo las Américas y se cierra; Norteamérica vuelve contra África y Europa y Sudamérica rodea el sur de África. Queda un mar interior, resto del Índico.',
+  clim:'Farnsworth et al. (2023, HadCM3L + SCION, +250 Ma, S +2,5 %): temperatura media global 19,9–27,3 °C según el CO₂ (0–1120 ppm). Tierras habitables para mamíferos: 54 % a 280 ppm, 16 % a 560 ppm y 8 % a 1120 ppm, frente a 66 % en el preindustrial.'},
+ {k:'NP',n:'Novopangea',T:200,
+  who:'Nield (2007)',
+  how:'El Atlántico sigue abriéndose y el Pacífico se cierra: las Américas derivan hacia el oeste hasta chocar con Asia oriental, Australia y una Antártida que migra al norte.',
+  clim:'Sin simulación climática publicada comparable. Por geometría, centrado en el actual Pacífico y en latitudes bajas a medias.'},
+ {k:'AM',n:'Amasia',T:200,
+  who:'Mitchell, Kilian y Evans (2012), ortoversión',
+  how:'Se cierran el Ártico y el Caribe; las Américas se unen a Eurasia alrededor del polo norte, a 90° del centro de Pangea. La Antártida queda sola en el polo sur.',
+  clim:'Way et al. (2021, ROCKE‑3D, +200 Ma, S +2,4 %, día de 24,5 h): agua líquida todo el año en ~60 % de la tierra; polos helados por la retroalimentación nieve‑albedo sobre tierras altas.'},
+ {k:'AU',n:'Aurica',T:250,
+  who:'Duarte et al. (2018)',
+  how:'Se cierran a la vez el Atlántico y el Pacífico; Eurasia se rompe al oeste de la India y nace un océano Pan‑Asiático. Supercontinente ecuatorial.',
+  clim:'Way et al. (2021, ROCKE‑3D, +250 Ma, S actual): unos 3 °C más cálido que Amasia, sin casquetes polares; agua líquida en ~99,8 % de la tierra.'},
+ {k:'EX',n:'Solo movimiento actual',T:100}
+];
+const ESP=['Madrid','Barcelona','Sevilla','Bilbao','Las Palmas'];
+let scen=0,tYr=0,showC=true,byBlock=false,showK=true,showM=true,auto=true,vLon=10,vLat=20,GEO=null,INS=null,DV=null,tab=2;
+const LMIN=Math.log10(2.5e8),LMAX=Math.log10(7.59e9),TMAX2=250e6;
+/* climate raster */
+let BASE=null,LIDX=null,NL=0,CAPS=null;const CLD={};
+const KN=['','Trópico húmedo','Árido (desierto y estepa)','Templado','Continental y boreal','Tundra','Hielo'];
+const KCOL=[[127,159,108],[44,122,62],[214,178,104],[146,190,104],[70,122,108],[160,154,134],[236,242,245]];
+const MNEW=[178,84,48],MOLD=[96,72,56];
+/* --- quaternions --- */
+const qrv=r=>{const a=Math.hypot(r[0],r[1],r[2]);if(a<1e-12)return[1,0,0,0];const s=Math.sin(a/2)/a;return[Math.cos(a/2),r[0]*s,r[1]*s,r[2]*s];};
+const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qpow=(q,s)=>{let w=Math.max(-1,Math.min(1,q[0]));const a=2*Math.acos(w),sn=Math.sqrt(1-w*w);if(sn<1e-9)return[1,0,0,0];return qrv([q[1]/sn*a*s,q[2]/sn*a*s,q[3]/sn*a*s]);};
+const qmat=q=>{const[w,x,y,z]=q;return[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];};
+const xyz=(lo,la)=>{lo*=Math.PI/180;la*=Math.PI/180;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function targetQ(b,p){const c=CENT[b],T=xyz(p[1],p[0]);const ax=cross(c,T),s=Math.hypot(...ax),ang=Math.atan2(s,c[0]*T[0]+c[1]*T[1]+c[2]*T[2]);const q1=s>1e-9?qrv(ax.map(v=>v/s*ang)):[1,0,0,0];return qmul(qrv(T.map(v=>v*p[2]*Math.PI/180)),q1);}
+
+/* --- time helpers --- */
+const Ma=()=>tYr/1e6;
+function fmtT(y){if(y<1)return'+0 Ma';if(y<1e6)return'+'+nf(y/1e3,y<1e4?1:0)+' ka';if(y<1e9)return'+'+nf(y/1e6,y<1e7?1:0)+' Ma';return'+'+nf(y/1e9,2)+' Ga';}
+function lum(y){const t0=4.57,t=t0+y/1e9;return 1/(1+0.4*(1-t/t0));}
+/* Moon: a^(-11/2) recession, angular momentum */
+const G=6.674e-11,ME=5.972e24,MM=7.342e22,RE=6.371e6,C=0.3307*ME*RE*RE,A0=3.844e8,V0=0.0383,EC=0.0549,W0=2*Math.PI/86164.1,mu=ME*MM/(ME+MM);
+const Lorb=a=>mu*Math.sqrt(G*(ME+MM)*a*(1-EC*EC)),LT=C*W0+Lorb(A0);
+function moon(y){const k=6.5*V0/A0;let a;const yo=1.5e9;if(y<=yo)a=A0*Math.pow(1+k*y,1/6.5);else{const ao=A0*Math.pow(1+k*yo,1/6.5);a=ao*Math.pow(1+k*0.1*Math.pow(A0/ao,6.5)*(y-yo),1/6.5);}
+ const w=(LT-Lorb(a))/C,sid=2*Math.PI/w,yr=3.15581e7,sol=1/(1/sid-1/yr),mon=2*Math.PI*Math.sqrt(a**3/(G*(ME+MM)));return{a,sol,mon,late:y>yo};}
+/* --- globe --- */
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function size(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;draw();}
+function dq(k,pid,t){const S=DV.S[k],i=DV.pids.indexOf(pid);const f=Math.max(0,Math.min(t,250))/2,i0=Math.min(Math.floor(f),S.q.length-1),i1=Math.min(i0+1,S.q.length-1),s=f-i0;
+ const a=S.q[i0].slice(4*i,4*i+4),b=S.q[i1].slice(4*i,4*i+4);if(s<1e-6)return a;let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];const bb=d<0?b.map(x=>-x):b;
+ const q=a.map((x,j)=>x+(bb[j]-x)*s),n=Math.hypot(...q);return q.map(x=>x/n);}
+const isD=()=>SC[scen].k!=='EX';
+function qEX(r,t){const u=Math.min(t,100)/10;return qrv([-r[0]*u,-r[1]*u,-r[2]*u]);}
+const VW=[10,20];
+function viewNow(){if(!auto)return[vLon,vLat];const t=Ma(),s=SC[scen];if(!s.view)return VW;let f=Math.min(1,t/s.T);f=f*f*(3-2*f);let dl=((s.view[0]-VW[0]+540)%360)-180;return[VW[0]+dl*f,VW[1]+(s.view[1]-VW[1])*f];}
+function mix(a,b,f){const p=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*f)).join(',')})`;}
+const clamp01=x=>Math.max(0,Math.min(1,x));
+function colors(y){const g=y/1e9;
+ const sea=g<1?'#1f5f86':g<2?mix('#1f5f86','#5b5a55',clamp01((g-1))):'#5b5a55';
+ let land=g<0.5?'#7f9f6c':g<1?mix('#7f9f6c','#b89a6a',(g-0.5)/0.5):g<3?mix('#b89a6a','#a3654a',clamp01((g-1)/2)):'#a3654a';
+ if(g>7)land=mix('#a3654a','#3a1208',clamp01((g-7)/0.59));
+ return{sea,land,ice:g<0.6};}
+function proj(lo0,la0){const cl=Math.cos(lo0*Math.PI/180),sl=Math.sin(lo0*Math.PI/180),cp=Math.cos(la0*Math.PI/180),sp=Math.sin(la0*Math.PI/180);return v=>{const x1=v[0]*cl+v[1]*sl,y1=-v[0]*sl+v[1]*cl,z1=v[2];return[x1*cp+z1*sp,y1,-x1*sp+z1*cp];};}
+function poly(c,v,m,P,R,cx,cy){c.beginPath();let vis=0,s=0;for(let i=0;i<v.length;i+=3){const a=v[i],bb=v[i+1],z=v[i+2];const w=[m[0]*a+m[1]*bb+m[2]*z,m[3]*a+m[4]*bb+m[5]*z,m[6]*a+m[7]*bb+m[8]*z];if(!i)s=w[2];let p=P(w);if(p[0]>0)vis++;else{const n=Math.hypot(p[1],p[2])||1;p=[0,p[1]/n,p[2]/n];}const X=cx+R*p[1],Y=cy-R*p[2];i?c.lineTo(X,Y):c.moveTo(X,Y);}return vis?(s<-0.87?2:1):0;}
+function lines(c,k,t,P,R,cx,cy){const S=DV.S[k],T=SC[scen].T;const tc=Math.min(t,T-0.5);c.lineWidth=2;
+ for(const[kind,a,b,v]of S.L){if(!(a<=tc&&tc<b))continue;c.strokeStyle=kind==='s'?'#ff6a2b':'#f4efe4';c.setLineDash(kind==='s'?[]:[5,4]);c.beginPath();let pen=false;for(let i=0;i<v.length;i+=3){const p=P([v[i],v[i+1],v[i+2]]);if(p[0]>0){const X=cx+R*p[1],Y=cy-R*p[2];pen?c.lineTo(X,Y):c.moveTo(X,Y);pen=true;}else pen=false;}c.stroke();}c.setLineDash([]);}
+function frameOf(k,t){const C=CLD[k];if(!C)return null;const n=Math.max(0,Math.min(C.nf-1,Math.round(t/5)));return{C,n};}
+function cellVal(F,li){const b=F.C.d[(F.n>>1)*NL+li];return F.n&1?b>>4:b&15;}
+let CX=null,CY,CZ,CQ,CB,CLI;
+/* projector: globe or world map (equirectangular, central meridian lo0) */
+function mkPJ(mode,lo0,la0,W0,H0){
+ if(mode==='g'){const R=Math.min(W0,H0)*0.44,cx=W0/2,cy=H0/2+8,P=proj(lo0,la0);return{g:true,R,cx,cy,P,lo0,
+  pt:w=>{const p=P(w);return[cx+R*p[1],cy-R*p[2],p[0]];}};}
+ let mw=W0-16,mh=mw/2;if(mh>H0-60){mh=H0-60;mw=2*mh;}const mx=(W0-mw)/2,my=(H0-mh)/2+10;
+ const rel=lo=>((lo-lo0+540)%360+360)%360;
+ return{g:false,mx,my,mw,mh,lo0,rel,X:r=>mx+r/360*mw,Y:la=>my+(90-la)/180*mh,
+  ll:w=>[Math.atan2(w[1],w[0])*57.29578,Math.asin(Math.max(-1,Math.min(1,w[2])))*57.29578],
+  pt(w){const[lo,la]=this.ll(w);return[this.X(rel(lo)),this.Y(la),1];}};}
+const rot=(m,a,b,z)=>[m[0]*a+m[1]*b+m[2]*z,m[3]*a+m[4]*b+m[5]*z,m[6]*a+m[7]*b+m[8]*z];
+/* polygon in either projection; returns 0 hidden, 1 visible, 2 polar */
+function polyP(c,v,m,PJ){if(PJ.g)return poly(c,v,m,PJ.P,PJ.R,PJ.cx,PJ.cy);
+ const n=v.length/3,xs=new Float32Array(n),ys=new Float32Array(n);let prev=null,acc=0,s=0;
+ for(let i=0;i<n;i++){const w=rot(m,v[3*i],v[3*i+1],v[3*i+2]);if(!i)s=w[2];const[lo,la]=PJ.ll(w);let r=PJ.rel(lo);if(prev!==null){let d=r-prev;if(d>180)d-=360;if(d<-180)d+=360;r=xs[i-1]+d;}xs[i]=r;ys[i]=la;prev=PJ.rel(lo);}
+ let close=xs[0]-xs[n-1];const wrap=Math.abs(close-(((close+540)%360)-180))>1;let polar=0;
+ {let d=((xs[0]-xs[n-1])%360+540)%360-180;const tot=xs[n-1]+d-xs[0];if(Math.abs(tot)>180)polar=s<0?-90:90;}
+ c.beginPath();for(const off of[-360,0,360]){for(let i=0;i<n;i++){const X=PJ.X(xs[i]+off),Y=PJ.Y(ys[i]);i?c.lineTo(X,Y):c.moveTo(X,Y);}
+  if(polar){c.lineTo(PJ.X(xs[n-1]+off),PJ.Y(polar));c.lineTo(PJ.X(xs[0]+off),PJ.Y(polar));}c.closePath();}
+ return s<-0.87?2:1;}
+/* land cells splatted: much faster than per-pixel inverse search */
+const spl={c:null};
+function splat(tc,PJ,k,t,useK,useM,fallback,scale){
+ const Wd=tc.canvas.width,Hd=tc.canvas.height;const oc=spl.c||(spl.c=document.createElement('canvas'));if(oc.width!==Wd||oc.height!==Hd){oc.width=Wd;oc.height=Hd;}
+ const x=oc.getContext('2d'),im=x.createImageData(Wd,Hd),px=im.data;
+ const F=frameOf(k,t),Ms=DV.pids.map(p=>qmat(dq(k,p,t)));
+ const fb=fallback[0]==='#'?[1,3,5].map(i=>parseInt(fallback.substr(i,2),16)):fallback.match(/\d+/g).map(Number);
+ const ageF=1-0.6*Math.min(1,t/250);let sx,sy;
+ if(PJ.g){sx=sy=Math.ceil(PJ.R*scale*0.0087*1.2)+1;}else{sx=Math.ceil(PJ.mw*scale/720)+1;sy=Math.ceil(PJ.mh*scale/360)+1;}
+ let drawn=0;const N=CX.length;
+ for(let c=0;c<N;c++){const m=Ms[CQ[c]],a0=CX[c],b0=CY[c],z0=CZ[c];const w0=m[0]*a0+m[1]*b0+m[2]*z0,w1=m[3]*a0+m[4]*b0+m[5]*z0,w2=m[6]*a0+m[7]*b0+m[8]*z0;
+  let X,Y;if(PJ.g){const p=PJ.P([w0,w1,w2]);if(p[0]<=0)continue;X=(PJ.cx+PJ.R*p[1])*scale;Y=(PJ.cy-PJ.R*p[2])*scale;}
+  else{const lo=Math.atan2(w1,w0)*57.29578,la=Math.asin(w2>1?1:w2<-1?-1:w2)*57.29578;X=PJ.X(PJ.rel(lo))*scale;Y=PJ.Y(la)*scale;}
+  const li=CLI[c];let val=F?cellVal(F,li):0;let col=useK&&F?KCOL[val&7]:null,a=255;
+  if(!col){col=fb;a=useK?255:0;}let r=col[0],g=col[1],b=col[2];
+  if(useM){if(F&&(val&8)){r=r*.25+MNEW[0]*.75;g=g*.25+MNEW[1]*.75;b=b*.25+MNEW[2]*.75;a=255;}else if(CB[c]&64){const f=.55*ageF;if(a===0){r=MOLD[0];g=MOLD[1];b=MOLD[2];a=255*f;}else{r=r*(1-f)+MOLD[0]*f;g=g*(1-f)+MOLD[1]*f;b=b*(1-f)+MOLD[2]*f;}}}
+  if(!a)continue;drawn++;
+  const x0=Math.max(0,(X-sx/2)|0),y0=Math.max(0,(Y-sy/2)|0),x1=Math.min(Wd,x0+sx),y1=Math.min(Hd,y0+sy);
+  for(let yy=y0;yy<y1;yy++){let o=(yy*Wd+x0)*4;for(let xx=x0;xx<x1;xx++,o+=4){px[o]=r;px[o+1]=g;px[o+2]=b;px[o+3]=a;}}}
+ x.putImageData(im,0,0);
+ if(PJ.g){tc.save();tc.setTransform(1,0,0,1,0,0);tc.beginPath();tc.arc(PJ.cx*scale,PJ.cy*scale,PJ.R*scale,0,7);tc.clip();tc.drawImage(oc,0,0);tc.restore();}
+ else{tc.save();tc.setTransform(1,0,0,1,0,0);tc.drawImage(oc,0,0);tc.restore();}
+ return drawn;}
+const rasterOK=()=>tab===2&&isD()&&CX&&CLD[SC[scen].k];
+let mapMode=false;
+function draw(){if(!W||!GEO||!DV)return;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+ const t=Ma(),y=tYr,col=colors(y),[lo0,la0]=viewNow(),k=SC[scen].k;const PJ=mkPJ(mapMode?'m':'g',lo0,la0,W,H);
+ const R=PJ.R,cx=PJ.cx,cy=PJ.cy;
+ if(PJ.g&&y>7e9){const g=ctx.createRadialGradient(cx,cy,R,cx,cy,Math.max(W,H));g.addColorStop(0,'rgba(255,90,30,'+clamp01((y/1e9-7)/0.59)*.9+')');g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+ ctx.save();ctx.beginPath();if(PJ.g)ctx.arc(cx,cy,R,0,7);else ctx.rect(PJ.mx,PJ.my,PJ.mw,PJ.mh);ctx.fillStyle=col.sea;ctx.fill();ctx.clip();
+ ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
+ const gl=pts=>{ctx.beginPath();let pen=false,pr=null;for(const w of pts){const p=PJ.pt(w);if(p[2]>0&&!(pr&&Math.abs(p[0]-pr)>PJ.mw/2)){pen?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);pen=true;}else if(p[2]>0){ctx.moveTo(p[0],p[1]);pen=true;}else pen=false;pr=p[0];}ctx.stroke();};
+ for(let la=-60;la<=60;la+=30){const a=[];for(let lo=-180;lo<=180;lo+=4)a.push(xyz(lo,la));gl(a);}
+ for(let lo=-180;lo<180;lo+=30){const a=[];for(let la=-90;la<=90;la+=4)a.push(xyz(lo,la));gl(a);}
+ const cache=new Map(),Q=(key,f)=>{let m=cache.get(key);if(!m){m=qmat(f());cache.set(key,m);}return m;};
+ if(isD()){for(const[pid,v]of DV.ext){const m=Q(pid,()=>dq(k,pid,t));if(polyP(ctx,v,m,PJ)){ctx.fillStyle=mix(col.sea.startsWith('#')?col.sea:'#1f5f86','#9fc3d6',0.28);ctx.fill();}}
+  const RS=rasterOK()&&(showK||showM);const useK=RS&&showK&&!byBlock;let ok=false;
+  if(RS){ctx.imageSmoothingEnabled=false;ok=splat(ctx,PJ,k,t,useK,showM,col.land,DPR)>0||!useK;}
+  if(!useK||!ok)for(const[pid,v,b]of DV.pieces){const m=Q(pid,()=>dq(k,pid,t));const r=polyP(ctx,v,m,PJ);if(!r)continue;ctx.fillStyle=byBlock?BCOL[b]:(r===2&&col.ice?'#dfe8ec':col.land);ctx.fill();}
+  if(RS&&!useK)splat(ctx,PJ,k,t,false,showM,col.land,DPR);
+  if(y<1.5e9)linesP(ctx,k,t,PJ);}
+ else for(const[b,r,v]of GEO){const m=Q(r.join(),()=>qEX(r,t));const rr=polyP(ctx,v,m,PJ);if(!rr)continue;ctx.fillStyle=byBlock?BCOL[b]:(rr===2&&col.ice?'#dfe8ec':col.land);ctx.fill();}
+ ctx.restore();
+ if(showC&&y<1.5e9){ctx.font='13px "Red Hat Text",sans-serif';CITIES.forEach((c,ci)=>{const q=qmat(isD()?dq(k,DV.cities[ci][3],t):qEX(c[4],t));const v0=xyz(c[1],c[2]);const w=rot(q,v0[0],v0[1],v0[2]);const p=PJ.pt(w);if(p[2]<0.05)return;const X=p[0],Y=p[1];const es=ESP.includes(c[0]);
+  ctx.beginPath();ctx.arc(X,Y,es?3.2:2.6,0,7);ctx.fillStyle=es?'#ff6a2b':'#ece7dc';ctx.fill();if(es&&c[0]!=='Madrid'&&c[0]!=='Las Palmas')return;ctx.lineWidth=3;ctx.strokeStyle='rgba(11,14,20,.8)';ctx.strokeText(c[0],X+5,Y-4);ctx.fillStyle='#ece7dc';ctx.fillText(c[0],X+5,Y-4);});}
+ ctx.beginPath();if(PJ.g)ctx.arc(cx,cy,R,0,7);else ctx.rect(PJ.mx,PJ.my,PJ.mw,PJ.mh);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.stroke();}
+function linesP(c,k,t,PJ){if(PJ.g)return lines(c,k,t,PJ.P,PJ.R,PJ.cx,PJ.cy);const S=DV.S[k],T=SC[scen].T;const tc=Math.min(t,T-0.5);c.lineWidth=2;
+ for(const[kind,a,b,v]of S.L){if(!(a<=tc&&tc<b))continue;c.strokeStyle=kind==='s'?'#ff6a2b':'#f4efe4';c.setLineDash(kind==='s'?[]:[5,4]);c.beginPath();let pr=null;for(let i=0;i<v.length;i+=3){const p=PJ.pt([v[i],v[i+1],v[i+2]]);if(pr===null||Math.abs(p[0]-pr)>PJ.mw/2)c.moveTo(p[0],p[1]);else c.lineTo(p[0],p[1]);pr=p[0];}c.stroke();}c.setLineDash([]);}
+/* drag */
+let drag=null;const view=$('view');
+view.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const v=viewNow();vLon=v[0];vLat=v[1];auto=false;drag=[e.clientX,e.clientY,vLon,vLat];view.setPointerCapture(e.pointerId);});
+view.addEventListener('pointermove',e=>{if(!drag)return;if(mapMode){vLon=drag[2]-(e.clientX-drag[0])/Math.min(W-16,2*(H-60))*360;}else{const R=Math.min(W,H)*0.44;vLon=drag[2]-(e.clientX-drag[0])/R*57;vLat=Math.max(-89,Math.min(89,drag[3]+(e.clientY-drag[1])/R*57));}draw();});
+$('mapb').onclick=e=>{mapMode=!mapMode;e.target.textContent=mapMode?'Globo':'Mapamundi';e.target.setAttribute('aria-pressed',mapMode);$('tag').textContent=mapMode?'Arrastra para desplazar el meridiano central':'Arrastra para girar el globo';draw();};
+function setFull(on){$('stage').classList.toggle('full',on);$('full').setAttribute('aria-pressed',on);$('full').textContent=on?'Salir de pantalla completa':'Pantalla completa';
+ try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}
+ setTimeout(size,60);}
+$('full').onclick=()=>setFull(!$('stage').classList.contains('full'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('stage').classList.contains('full'))setFull(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stage').classList.contains('full'))setFull(false);});
+view.addEventListener('pointerup',()=>drag=null);
+$('recenter').onclick=()=>{auto=true;draw();};
+$('cities').onclick=e=>{showC=!showC;e.target.setAttribute('aria-pressed',showC);draw();};
+$('blocks').onclick=e=>{byBlock=!byBlock;e.target.setAttribute('aria-pressed',byBlock);if(byBlock&&showK){showK=false;$('clim').setAttribute('aria-pressed',false);}legend();draw();};
+$('clim').onclick=e=>{showK=!showK;e.target.setAttribute('aria-pressed',showK);if(showK&&byBlock){byBlock=false;$('blocks').setAttribute('aria-pressed',false);}legend();draw();};
+$('mtn').onclick=e=>{showM=!showM;e.target.setAttribute('aria-pressed',showM);legend();draw();};
+function legend(){const el=$('legend');if(tab!==2){return;}const k=SC[scen].k,F=isD()?frameOf(k,Ma()):null;let h='';
+ if(!isD()){el.innerHTML='<span>Sin cálculo de clima para la extrapolación del movimiento actual.</span>';return;}
+ if(!F){el.innerHTML='<span>Cargando clima…</span>';return;}
+ if(showK&&!byBlock){const n=new Array(8).fill(0);for(let li=0;li<NL;li++)n[cellVal(F,li)&7]++;const tot=n.reduce((a,b)=>a+b,0)||1;
+  for(let c=1;c<=6;c++)h+=`<span><i style="background:rgb(${KCOL[c]})"></i>${KN[c]} ${nf(100*n[c]/tot)} %</span>`;}
+ if(showM)h+=`<span><i style="background:rgb(${MNEW})"></i>Orógeno de colisión</span><span><i style="background:rgb(${MOLD})"></i>Cordilleras actuales, erosionándose</span>`;
+ el.innerHTML=h+(showK&&!byBlock?'<span>Modelo empírico, CO₂ preindustrial, sin relieve</span>':'');}
+/* ephemerides */
+function phase(){const t=Ma(),y=tYr,s=SC[scen];
+ if(y>=7.4e9)return'Punta de la rama de las gigantes rojas: radio ~1,2 UA. La Tierra es engullida.';
+ if(y>=5.4e9)return'El Sol abandona la secuencia principal (≈1,8 L☉) y se expande como subgigante.';
+ if(y>=2.8e9)return'Superficie estéril; posibles refugios microbianos agotados (≈2,8 Ga).';
+ if(y>=1.5e9)return'Invernadero húmedo: el agua escapa al espacio. Océanos en retirada.';
+ if(y>=1.0e9)return'Atmósfera desoxigenada; S/4 ≥ 375 W m⁻² (umbral de Leconte).';
+ if(y>=5e8)return'CO₂ por debajo del punto de compensación C3: la vegetación se empobrece.';
+ if(s.k==='EX')return t<1?'Geografía actual.':t<=100?'Extrapolación cinemática del movimiento actual de las placas (MULLER2019).':'Sin escenario: posición congelada en +100 Ma. Elige un supercontinente.';
+ if(t>=s.T)return s.n+' formado (modelo GPlates de Davies et al. 2018).';
+ if(t>=1)return'Hacia '+s.n+': reconstrucción GPlates de Davies et al. (2018). Rojo: subducción; discontinua: dorsales.';
+ return'Geografía actual.';}
+function upd(){if(!(tYr>=0))tYr=0;const y=tYr,t=Ma(),L=lum(y),s=SC[scen];
+ $('age').textContent=fmtT(y);$('agesub').textContent=tab===2?'desde hoy · escala tectónica':'desde hoy · escala estelar';
+ if(y<=5.4e9){$('eL').textContent=nf(L,3)+' L☉';$('eS').textContent=nf(1361*L,0)+' W m⁻²';}else{$('eL').textContent=y>=7.4e9?'≈2730 L☉ en la punta':'>1,8 L☉';$('eS').textContent='—';}
+ const m=moon(Math.min(y,7.59e9));$('eA').textContent=nf(m.a/1e3,0)+' km';$('eD').textContent=nf(m.sol/3600,1)+' h';$('eM').textContent=nf(m.mon/86400,1)+' d';
+ ['eA','eD','eM'].forEach(id=>$(id).className=m.late?'m':'');
+ const rs=0.6957e6*(y<5.4e9?Math.pow(L,0.4):1.1)/1.521e8,rm=1.7374e6/(m.a*(1-EC))/1e0;$('eE').textContent=rm>rs?'posibles':'ya no (solo anulares)';
+ $('eG').textContent=s.k==='EX'?(t<1?'actual':t<=100?'extrapolada (MULLER2019)':'congelada en +100 Ma'):(t<1?'actual':'Davies et al. 2018 · '+s.n+(t>=s.T?' (formado)':''));
+ $('eSt').textContent=phase();$('phase').textContent=phase();
+ $('sl').value=Math.round(toS(y)*1000);legend();draw();}
+const toS=y=>tab===2?y/TMAX2:(Math.log10(Math.max(y,2.5e8))-LMIN)/(LMAX-LMIN),fromS=f=>tab===2?f*TMAX2:10**(LMIN+f*(LMAX-LMIN));
+$('sl').oninput=e=>{tYr=fromS(e.target.value/1000);upd();};
+const TK={2:[[0,'hoy'],[50e6,'50 Ma'],[100e6,'100 Ma'],[150e6,'150 Ma'],[200e6,'200 Ma'],[250e6,'250 Ma']],3:[[2.5e8,'0,25 Ga'],[5e8,'0,5 Ga'],[1e9,'1 Ga'],[2e9,'2 Ga'],[4e9,'4 Ga'],[7.59e9,'7,6 Ga']]};
+const PR={2:[[0,'Hoy'],[5e7,'+50 Ma'],[1e8,'+100 Ma'],[2e8,'+200 Ma'],[2.5e8,'+250 Ma']],3:[[5e8,'+0,5 Ga'],[1.08e9,'+1,08 Ga'],[1.5e9,'+1,5 Ga'],[2.8e9,'+2,8 Ga'],[5.4e9,'+5,4 Ga'],[7.59e9,'+7,59 Ga']]};
+function scale(){$('ticks').innerHTML=TK[tab].map(t=>`<span style="left:${(toS(t[0])*100).toFixed(2)}%">${t[1]}</span>`).join('');
+ $('presets').innerHTML=PR[tab].map((p,i)=>`<button data-i="${i}">${p[1]}</button>`).join('');
+ $('sl').setAttribute('aria-label',tab===2?'Tiempo futuro, 0 a 250 Ma':'Tiempo futuro, 0,25 a 7,6 Ga (escala logarítmica)');}
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;tYr=PR[tab][+b.dataset.i][0];upd();};
+function setTab(n){tab=n;[...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',+b.dataset.t===n));
+ document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=!el.dataset.tab.includes(String(n)));
+ if(play)$('play').click();
+ if(n===2&&tYr>TMAX2)tYr=Math.min(TMAX2,SC[scen].T*1e6);if(n===3&&tYr<2.5e8)tYr=2.5e8;
+ if(SC[scen].k==='EX'){scen=0;scenBtns();}
+ [...$('scen').children].forEach(b=>b.hidden=SC[+b.dataset.i].k==='EX');
+ $('tl').innerHTML=TL.filter(r=>r[3].includes(String(n))).map(r=>`<li class="${r[2]}"><span class="t">${r[0]}</span><span>${r[1]}</span></li>`).join('');
+ if(n!==1){scale();upd();}else drawG();try{localStorage.setItem('futuro-tab',n);}catch(e){}}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(+b.dataset.t);};
+function scenBtns(){$('scen').innerHTML=SC.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===scen}">${s.n}</button>`).join('');}
+$('scen').onclick=e=>{const b=e.target.closest('button');if(!b)return;scen=+b.dataset.i;auto=true;scenBtns();upd();};
+scenBtns();
+let play=false,last=0;
+$('play').onclick=()=>{play=!play;$('play').textContent=play?'❚❚ Pausa':'▶ Animar';$('play').setAttribute('aria-pressed',play);if(play&&toS(tYr)>=0.999)tYr=fromS(0);last=performance.now();if(play)requestAnimationFrame(step);};
+function step(now){if(!play)return;const dt=Math.max(0,Math.min(0.1,(now-last)/1000));last=now;const f=Math.max(0,Math.min(1,toS(tYr)+dt/(tab===2?30:26)));tYr=fromS(f);if(f>=1){play=false;$('play').textContent='▶ Animar';$('play').setAttribute('aria-pressed','false');}upd();if(play)requestAnimationFrame(step);}
+new ResizeObserver(size).observe(cv);
+/* --- cards with static globes --- */
+$('cards').innerHTML=SC.slice(0,4).map((s,i)=>`<div class="card"><canvas id="cc${i}" width="400" height="400" aria-label="${s.n} según Davies et al. 2018"></canvas><h3>${s.n}</h3><div class="when">+${s.T} Ma · ${s.who}</div><p>${s.how}</p><p class="note">${s.clim}</p><button data-i="${i}">Ver en el globo</button></div>`).join('');
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;scen=+b.dataset.i;tYr=Math.min(TMAX2,SC[scen].T*1e6);auto=true;scenBtns();upd();$('view').scrollIntoView({behavior:'smooth',block:'center'});};
+function drawCards(){SC.slice(0,4).forEach((s,i)=>{const c=$('cc'+i),x=c.getContext('2d'),R=190,cx=200,cy=200;x.clearRect(0,0,400,400);const P=proj(s.view[0],s.view[1]);
+ x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle='#1f5f86';x.fill();
+ for(const[pid,v]of DV.ext){if(poly(x,v,qmat(dq(s.k,pid,s.T)),P,R,cx,cy)){x.fillStyle='#4a86a8';x.fill();}}
+ if(CX&&CLD[s.k]){const PJ={g:true,R,cx,cy,P};if(!splat(x,PJ,s.k,s.T,true,true,'#7f9f6c',1))for(const[pid,v,b]of DV.pieces){if(poly(x,v,qmat(dq(s.k,pid,s.T)),P,R,cx,cy)){x.fillStyle=BCOL[b];x.fill();}}}
+ else for(const[pid,v,b]of DV.pieces){if(poly(x,v,qmat(dq(s.k,pid,s.T)),P,R,cx,cy)){x.fillStyle=BCOL[b];x.fill();}}
+ x.beginPath();x.arc(cx,cy,R,0,7);x.strokeStyle='rgba(255,255,255,.3)';x.stroke();});}
+/* --- glacial chart --- */
+const AMP=[.06,.08,.35,.43,.07],TAU=[1.2e-3,36e-3,0.73,11,268];let E=1000;
+const EM=[0,500,1000,2000,3000,5000];
+$('emis').innerHTML=EM.map(e=>`<button data-e="${e}" aria-pressed="${e===E}">${e?nf(e)+' Pg C':'Sin emisiones'}</button>`).join('');
+$('emis').onclick=e=>{const b=e.target.closest('button');if(!b)return;E=+b.dataset.e;[...$('emis').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.e===E));drawG();};
+$('bg').oninput=e=>{$('bgv').textContent=e.target.value+' ppm';drawG();};
+const co2=(t,bg)=>bg+0.469*E*AMP.reduce((s,a,i)=>s+a*Math.exp(-t/TAU[i]),0);
+const fcr=c=>466-77*Math.log(c/280);
+function drawG(){if(!INS)return;const s=$('gsv'),Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd)return;const bg=+$('bg').value;
+ const L=44,Rr=Wd-24,T=14,B=40,ymin=420,ymax=565,x=t=>L+(t+200)/1200*(Rr-L),yy=v=>T+(ymax-v)/(ymax-ymin)*(Hd-T-B);
+ let o='';for(let v=420;v<=560;v+=20)o+=`<line x1="${L}" x2="${Rr}" y1="${yy(v)}" y2="${yy(v)}" stroke="#273042"/><text x="${L-6}" y="${yy(v)+4}" text-anchor="end">${v}</text>`;
+ const xt=Wd<520?[-200,0,400,800]:[-200,0,200,400,600,800,1000];xt.forEach(t=>o+=`<text x="${x(t)}" y="${Hd-B+18}" text-anchor="middle">${t>0?'+':''}${t}</text>`);
+ o+=`<text x="${Rr}" y="${Hd-4}" text-anchor="end">miles de años desde hoy</text><text x="${L}" y="${T-2}">W m⁻²</text>`;
+ o+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${Hd-B}" stroke="#556"/>`;
+ // shaded windows
+ let first=null,rect='';for(let t=1;t<=1000;t++){const c=co2(t,bg);if(INS.fut[t]<fcr(c)){if(first===null)first=t;rect+=`<rect x="${x(t-0.5)}" y="${T}" width="${Math.max(1,x(1)-x(0))}" height="${Hd-T-B}" fill="#3fa9d0" opacity=".22"/>`;}}
+ o=rect+o;
+ let pp='';INS.past.forEach((v,i)=>pp+=(i?'L':'M')+x(i-200).toFixed(1)+','+yy(v).toFixed(1));
+ let pf='';INS.fut.forEach((v,i)=>pf+=(i?'L':'M')+x(i).toFixed(1)+','+yy(v).toFixed(1));
+ let pc='';for(let t=0;t<=1000;t+=2)pc+=(t?'L':'M')+x(t).toFixed(1)+','+yy(Math.max(ymin,Math.min(ymax,fcr(co2(t,bg))))).toFixed(1);
+ o+=`<path d="${pp}" fill="none" stroke="#7d8597" stroke-width="1.2"/><path d="${pf}" fill="none" stroke="#ece7dc" stroke-width="1.4"/><path d="${pc}" fill="none" stroke="#ff6a2b" stroke-width="2.4"/>`;
+ 
+ s.innerHTML=o;
+ $('gres').textContent=first===null?'ninguna en 1 Ma':'+'+first+' ka';
+ $('gco2').textContent=`CO₂ a +10 ka: ${nf(co2(10,bg))} ppm · a +100 ka: ${nf(co2(100,bg))} ppm · a +500 ka: ${nf(co2(500,bg))} ppm. Con 270 ppm y sin emisiones el criterio da ≈53 ka, como Ganopolski et al.`;}
+new ResizeObserver(drawG).observe($('gfig'));
+/* --- Sun chart --- */
+function drawS(){const s=$('ssv'),Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd)return;const L=44,Rr=Wd-14,T=16,B=40,x=g=>L+g/5.5*(Rr-L),y=v=>T+(2.0-v)/(2.0-0.95)*(Hd-T-B);
+ let o='';for(let v=1;v<=2.0001;v+=0.2)o+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#273042"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v,1)}</text>`;
+ for(let g=0;g<=5;g++)if(Wd>=520||g%2===0)o+=`<text x="${x(g)}" y="${Hd-B+18}" text-anchor="middle">+${g}</text>`;
+ o+=`<text x="${Rr}" y="${Hd-4}" text-anchor="end">Ga desde hoy</text><text x="${L}" y="${T-4}">L/L☉</text>`;
+ o+=`<rect x="${x(0.94)}" y="${T}" width="${x(1.22)-x(0.94)}" height="${Hd-T-B}" fill="#3fa9d0" opacity=".14"/>`;
+ [[1.06,'1D: +6 %'],[1.102,'Leconte 2013'],[1.155,'Wolf y Toon 2014']].forEach(([v,l],i)=>o+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#f2c14e" stroke-dasharray="4 4" opacity=".8"/><text x="${Rr}" y="${y(v)-4-(i===1?0:0)}" text-anchor="end" style="fill:#f2c14e">${l}</text>`);
+ [[0.5,'C3'],[0.9,'C4'],[2.8,'último microbio']].forEach(([g,l])=>o+=`<line x1="${x(g)}" x2="${x(g)}" y1="${y(1.0)}" y2="${y(1.85)}" stroke="#8fae7a"/><text x="${x(g)+4}" y="${y(1.82)}" style="fill:#8fae7a">${l}</text>`);
+ o+=`<text x="${x(1.08)}" y="${y(1.92)}" text-anchor="middle" style="fill:#3fa9d0">O₂ &lt; 1 % (1,08 ± 0,14)</text>`;
+ let p='';for(let i=0;i<=200;i++){const g=i/200*5.42;p+=(i?'L':'M')+x(g).toFixed(1)+','+y(lum(g*1e9)).toFixed(1);}
+ o+=`<path d="${p}" fill="none" stroke="#ff6a2b" stroke-width="2.6"/><circle cx="${x(5.42)}" cy="${y(lum(5.42e9))}" r="4" fill="#ff6a2b"/><text x="${x(4.55)}" y="${y(1.9)}" text-anchor="end" class="hl">fin de la secuencia principal</text><text x="${x(4.55)}" y="${y(1.9)+17}" text-anchor="end">1,84 L☉ según Schröder y Smith</text>`;
+ s.innerHTML=o;}
+new ResizeObserver(drawS).observe($('sfig'));
+/* --- timeline and refs --- */
+const TL=[
+ ['Hoy','CO₂ ≈ 425 ppm y unos 700 Pg C emitidos desde 1750. Insolación de verano a 65° N cerca de un mínimo débil de excentricidad: el actual interglacial es inusualmente largo incluso sin emisiones.','w','1'],
+ ['≈ +50 ka','Sin perturbación humana, la insolación de verano a 65° N baja lo bastante para iniciar una glaciación con CO₂ ≈ 270 ppm (Ganopolski et al. 2016). Con 500 Pg C, muy improbable antes de 120 ka; con 1000–3000 Pg C, condiciones glaciales plenas no antes de ≈ 550–700 ka (Talento y Ganopolski 2021).','w','1'],
+ ['+10 a +50 Ma','Extrapolación de placas: África cierra el Mediterráneo contra Europa, Australia choca con el arco de Sonda, el rift de África oriental se abre en océano y el borde californiano avanza hacia el norte.','','2'],
+ ['+200 a +300 Ma','Supercontinente: Novopangea y Amasia (~200 Ma), Pangea Ultima y Aurica (~250–300 Ma). El clima depende de la latitud y la altitud del ensamblaje.','','2'],
+ ['≈ +250 Ma','Pangea Ultima: con 560 ppm de CO₂ solo 16 % de la tierra seguiría siendo habitable para mamíferos (Farnsworth et al. 2023).','','2'],
+ ['≈ +0,5 Ga','CO₂ bajo el punto de compensación C3 (Caldeira y Kasting 1992). Fin de los eclipses totales de Sol en este modelo de recesión lunar.','','3'],
+ ['≈ +0,9 Ga','Límite de la fotosíntesis C4 (≈10 ppm de CO₂).','','3'],
+ ['+1,08 ± 0,14 Ga','Desoxigenación brusca de la atmósfera: O₂ < 1 % del actual; subida del metano (Ozaki y Reinhard 2021).','w','3'],
+ ['≥ +1 a +1,5 Ga','Invernadero húmedo y desbocado: Leconte et al. (2013), ≥ 1 Ga; Wolf y Toon (2014), ≥ 1,5 Ga con el Sol un 15,5 % más brillante. Pérdida de los océanos por escape de hidrógeno.','w','3'],
+ ['≈ +2,8 Ga','Fin de los últimos refugios microbianos (O’Malley-James et al. 2013).','','3'],
+ ['≈ +5,4 Ga','El Sol abandona la secuencia principal a 1,84 L☉ (edad 10,0 Ga, Schröder y Smith 2008).','','3'],
+ ['+7,59 Ga','Punta de la rama de las gigantes rojas: 2730 L☉, 256 R☉ (≈1,19 UA), 0,668 M☉. Pese a la pérdida de masa, la Tierra es engullida (Schröder y Smith 2008).','','3']];
+
+const RF=[
+ 'Caldeira, K. y Kasting, J. F. (1992). The life span of the biosphere revisited. Nature 360, 721–723.',
+ 'Davies, H. S., Green, J. A. M. y Duarte, J. C. (2018). Back to the future: testing different scenarios for the next supercontinent gathering. Global and Planetary Change 169, 133–144.',
+ 'Davies, H. S., Duarte, J. C. y Green, J. A. M. (2018). Datos para «Back to the future…». Mendeley Data, v1, doi:10.17632/342zcbtvw9.1 (CC BY-NC 3.0).',
+ 'Duarte, J. C., Schellart, W. P. y Rosas, F. M. (2018). The future of Earth’s oceans: consequences of subduction initiation in the Atlantic and implications for supercontinent formation. Geological Magazine 155, 45–58.',
+ 'Farnsworth, A. et al. (2023). Climate extremes likely to drive land mammal extinction during next supercontinent assembly. Nature Geoscience 16, 901–908.',
+ 'Ganopolski, A., Winkelmann, R. y Schellnhuber, H. J. (2016). Critical insolation–CO₂ relation for diagnosing past and future glacial inception. Nature 529, 200–203.',
+ 'Gough, D. O. (1981). Solar interior structure and luminosity variations. Solar Physics 74, 21–34.',
+ 'Laskar, J. et al. (2004). A long-term numerical solution for the insolation quantities of the Earth. A&A 428, 261–285 (datos del paquete palinsol, M. Crucifix).',
+ 'Leconte, J. et al. (2013). Increased insolation threshold for runaway greenhouse processes on Earth-like planets. Nature 504, 268–271.',
+ 'Lord, N. S., Ridgwell, A., Thorne, M. C. y Lunt, D. J. (2016). An impulse response function for the “long tail” of excess atmospheric CO₂ in an Earth system model. Global Biogeochemical Cycles 30, 2–17.',
+ 'Matthews, K. J. et al. (2016). Global plate boundary evolution and kinematics since the late Paleozoic. Global and Planetary Change 146, 226–250.',
+ 'Mitchell, R. N., Kilian, T. M. y Evans, D. A. D. (2012). Supercontinent cycles and the calculation of absolute palaeolongitude in deep time. Nature 482, 208–211.',
+ 'Müller, R. D. et al. (2019). A global plate model including lithospheric deformation along major rifts and orogens since the Triassic. Tectonics 38 (modelo MULLER2019, GPlates Web Service, CC BY).',
+ 'New, M., Lister, D., Hulme, M. y Makin, I. (2002). A high-resolution data set of surface climate over global land areas. Climate Research 21, 1–25 (CRU CL 2.0).',
+ 'Nield, T. (2007). Supercontinent: Ten Billion Years in the Life of Our Planet. Granta.',
+ 'O’Malley-James, J. T., Greaves, J. S., Raven, J. A. y Cockell, C. S. (2013). Swansong biospheres: refuges for life and novel microbial biospheres on terrestrial planets near the end of their habitable lifetimes. International Journal of Astrobiology 12, 99–112.',
+ 'Ozaki, K. y Reinhard, C. T. (2021). The future lifespan of Earth’s oxygenated atmosphere. Nature Geoscience 14, 138–142.',
+ 'Peel, M. C., Finlayson, B. L. y McMahon, T. A. (2007). Updated world map of the Köppen-Geiger climate classification. Hydrology and Earth System Sciences 11, 1633–1644.',
+ 'Schröder, K.-P. y Smith, R. C. (2008). Distant future of the Sun and Earth revisited. MNRAS 386, 155–163.',
+ 'Scotese, C. R. — PALEOMAP Project, mapas de Pangea Proxima / Pangea Ultima.',
+ 'Talento, S. y Ganopolski, A. (2021). Reduced-complexity model for the impact of anthropogenic CO₂ emissions on future glacial cycles. Earth System Dynamics 12, 1275–1293.',
+ 'Way, M. J., Davies, H. S., Duarte, J. C. y Green, J. A. M. (2021). The climates of Earth’s next supercontinent: effects of tectonics, rotation rate, and insolation. G-Cubed 22, e2021GC009983.',
+ 'Wolf, E. T. y Toon, O. B. (2014). Delayed onset of runaway and moist greenhouse climates for Earth. Geophysical Research Letters 41, 167–172.'];
+$('refs').innerHTML='<h3 style="margin-top:0">Referencias</h3>'+RF.map(r=>`<p>${r}</p>`).join('');
+/* --- load data --- */
+const toV=c=>{const v=new Float32Array(c.length/2*3);for(let i=0,j=0;i<c.length;i+=2,j+=3){const p=xyz(c[i],c[i+1]);v[j]=p[0];v[j+1]=p[1];v[j+2]=p[2];}return v;};
+Promise.all([fetch('geo.json').then(r=>r.json()),fetch('ins.json').then(r=>r.json()),fetch('davies.json').then(r=>r.json())]).then(([g,ins,d])=>{
+ GEO=g.map(([b,r,c])=>[b,r,toV(c)]);
+ d.pieces=d.pieces.map(([pid,c,b])=>[pid,toV(c),b]);d.ext=d.ext.map(([pid,c])=>[pid,toV(c)]);
+ for(const k in d.S)d.S[k].L=d.S[k].L.map(([kind,a,b,c])=>[kind,a,b,toV(c)]);DV=d;
+ SC.forEach(s=>{if(s.k==='EX')return;let X=0,Y=0,Z=0;for(const[pid,v]of DV.pieces){const m=qmat(dq(s.k,pid,s.T));for(let i=0;i<v.length;i+=3){X+=m[0]*v[i]+m[1]*v[i+1]+m[2]*v[i+2];Y+=m[3]*v[i]+m[4]*v[i+1]+m[5]*v[i+2];Z+=m[6]*v[i]+m[7]*v[i+1]+m[8]*v[i+2];}}const n=Math.hypot(X,Y,Z);s.view=[Math.atan2(Y,X)*180/Math.PI,Math.asin(Z/n)*180/Math.PI];});
+ loadClim();
+ INS=ins;$('load').hidden=true;upd();drawCards();drawG();}).catch(e=>{$('load').textContent='No se pudieron cargar los datos (geo.json, ins.json, davies.json).';});
+async function img(u){const j=await (await fetch(u.replace('.png','.json'))).json();const bin=Uint8Array.from(atob(j.gz),c=>c.charCodeAt(0));
+ const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const o=new Uint8Array(buf);if(o.length!==j.n)throw new Error('tamaño');return o;}
+async function loadClim(){try{BASE=(await img('clima/base.png')).slice(0,259200);NL=0;const L=[];
+ for(let c=0;c<259200;c++){const p=BASE[c]&15;if(p<1||p>10)continue;L.push(c);}NL=L.length;
+ const cx=new Float32Array(NL),cy=new Float32Array(NL),cz=new Float32Array(NL),cq=new Uint8Array(NL),cb=new Uint8Array(NL),cl=new Int32Array(NL);
+ L.forEach((c,n)=>{const la=(90-((c/720|0)+.5)/2),lo=-180+((c%720)+.5)/2,v=xyz(lo,la);cx[n]=v[0];cy[n]=v[1];cz[n]=v[2];cq[n]=(BASE[c]&15)-1;cb[n]=BASE[c];cl[n]=n;});
+ CY=cy;CZ=cz;CQ=cq;CB=cb;CLI=cl;CX=cx;
+ for(const s of SC){if(s.k==='EX')continue;const d=await img('clima/'+s.k+'.png');CLD[s.k]={d,nf:51};if(SC[scen].k===s.k)upd();}
+ upd();drawCards();}catch(e){console.warn(e);CX=null;$('legend').textContent='No se pudo cargar el clima (carpeta clima/).';draw();}}
+const tl0=(()=>{try{return 2;}catch(e){return 2;}})();
+scenBtns();setTab(tl0);drawS();
+}
+</script>
+
+</body>
+</html>
